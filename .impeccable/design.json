@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T03:33:16.031433+00:00",
+  "title": "Design System: Weekset",
+  "extensions": {
+    "colorMeta": {
+      "floor-charcoal": {
+        "role": "neutral",
+        "displayName": "Floor Charcoal",
+        "canonical": "#121417",
+        "tonalRamp": [
+          "#242629",
+          "#3E4249",
+          "#575F6A",
+          "#6F7B8C",
+          "#8F99A6",
+          "#B1B7BF",
+          "#D2D4D8",
+          "#F1F2F3"
+        ]
+      },
+      "bench-card": {
+        "role": "neutral",
+        "displayName": "Bench Card",
+        "canonical": "#1C2128",
+        "tonalRamp": [
+          "#23262A",
+          "#3C424B",
+          "#535E6E",
+          "#697A92",
+          "#8A98AB",
+          "#AEB6C2",
+          "#D0D4DA",
+          "#F1F2F3"
+        ]
+      },
+      "chalk-line": {
+        "role": "neutral",
+        "displayName": "Chalk Line",
+        "canonical": "#2C323A",
+        "tonalRamp": [
+          "#242629",
+          "#3D4349",
+          "#565F6B",
+          "#6E7B8E",
+          "#8E99A8",
+          "#B0B7C0",
+          "#D1D5D9",
+          "#F1F2F3"
+        ]
+      },
+      "chalk-paper": {
+        "role": "neutral",
+        "displayName": "Chalk Paper",
+        "canonical": "#F4F1EA",
+        "tonalRamp": [
+          "#2C2920",
+          "#514936",
+          "#786A49",
+          "#A28C59",
+          "#B8A67E",
+          "#C9BFA7",
+          "#DED8CD",
+          "#F4F3F0"
+        ]
+      },
+      "worn-muted": {
+        "role": "neutral",
+        "displayName": "Worn Muted",
+        "canonical": "#A39E93",
+        "tonalRamp": [
+          "#282725",
+          "#474540",
+          "#67635A",
+          "#878174",
+          "#A29E93",
+          "#BCBAB3",
+          "#D7D6D3",
+          "#F3F2F2"
+        ]
+      },
+      "signal-lime": {
+        "role": "primary",
+        "displayName": "Signal Lime",
+        "canonical": "#C6F135",
+        "tonalRamp": [
+          "#2F3716",
+          "#58691E",
+          "#84A31F",
+          "#B5E318",
+          "#C7EC4A",
+          "#D2E987",
+          "#E2EDBE",
+          "#F5F8ED"
+        ]
+      },
+      "warning-clay": {
+        "role": "secondary",
+        "displayName": "Warning Clay",
+        "canonical": "#E7A48A",
+        "tonalRamp": [
+          "#33211A",
+          "#603727",
+          "#934A2F",
+          "#CB5C31",
+          "#D8805D",
+          "#DDA893",
+          "#E7CDC3",
+          "#F6F0EE"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Welcome headline and bare app name; once per screen at most."
+      },
+      "headline-medium": {
+        "displayName": "Headline Medium",
+        "purpose": "Screen titles and the hour on every schedule row."
+      },
+      "title-large": {
+        "displayName": "Title Large",
+        "purpose": "Center name in the context header."
+      },
+      "title-card": {
+        "displayName": "Title Card",
+        "purpose": "Empty-state titles."
+      },
+      "title-medium": {
+        "displayName": "Title Medium",
+        "purpose": "Card primary lines, option titles, button labels."
+      },
+      "body-large": {
+        "displayName": "Body Large",
+        "purpose": "Lead paragraphs and field input text."
+      },
+      "body-medium": {
+        "displayName": "Body Medium",
+        "purpose": "Supporting lines, branch names, field labels."
+      },
+      "label-small": {
+        "displayName": "Label Small",
+        "purpose": "Status chip labels, the Current marker, footnotes."
+      },
+      "eyebrow": {
+        "displayName": "Eyebrow",
+        "purpose": "Center name above a welcome or paused headline."
+      },
+      "tab-label": {
+        "displayName": "Tab Label",
+        "purpose": "Bottom tab labels; the size floor."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "platform-default",
+        "value": "Flutter Material defaults (ink ripple, route transitions)",
+        "purpose": "No custom motion tokens; honor reduced-motion settings."
+      },
+      {
+        "name": "movement-loop",
+        "value": "2s",
+        "purpose": "Solo-day movement plays as a silent loop."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "single column, no wide layout"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one lime action on a screen, full width, 48px.",
+      "html": "<button class=\"ds-btn-primary\">Continue with email</button> <button class=\"ds-btn-primary\" disabled>Continue with email</button>",
+      "css": ".ds-btn-primary{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,system-ui,sans-serif;display:block;width:100%;height:48px;margin:0 0 8px;border:none;border-radius:12px;background:#C6F135;color:#121417;font-size:16px;font-weight:600;cursor:pointer;transition:background-color .15s}.ds-btn-primary:hover{background:#D2E987}.ds-btn-primary:active{background:#B5E318}.ds-btn-primary:focus-visible{outline:2px solid #F4F1EA;outline-offset:2px}.ds-btn-primary:disabled{background:#2C323A;color:#A39E93;cursor:default}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A quiet action: paper label, no fill.",
+      "html": "<button class=\"ds-btn-secondary\">Sign out</button>",
+      "css": ".ds-btn-secondary{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,system-ui,sans-serif;display:block;width:100%;height:48px;border:none;border-radius:12px;background:transparent;color:#F4F1EA;font-size:16px;font-weight:600;cursor:pointer}.ds-btn-secondary:hover{background:rgba(244,241,234,.06)}.ds-btn-secondary:active{background:rgba(244,241,234,.12)}.ds-btn-secondary:focus-visible{outline:2px solid #C6F135;outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Muted label above a card field; the hint is an example.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Email</span><input class=\"ds-input\" placeholder=\"you@example.com\"></label>",
+      "css": ".ds-field{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,system-ui,sans-serif;display:block}.ds-field-label{display:block;margin-bottom:8px;color:#A39E93;font-size:14px;line-height:1.4}.ds-input{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,system-ui,sans-serif;box-sizing:border-box;width:100%;padding:16px;border:1px solid #2C323A;border-radius:12px;background:#1C2128;color:#F4F1EA;font-size:16px;caret-color:#C6F135;outline:none}.ds-input::placeholder{color:#A39E93}.ds-input:hover{border-color:#3D4349}.ds-input:focus-visible,.ds-input:focus{border-color:#C6F135}.ds-input[aria-invalid=true]{border-color:#E7A48A}"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "A status as a word plus an icon, never color alone.",
+      "html": "<span class=\"ds-chip ds-chip-confirmed\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.5 2.5L16 9.5\"/></svg>Confirmed</span> <span class=\"ds-chip ds-chip-muted\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>Requested</span> <span class=\"ds-chip ds-chip-clay\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M5.6 5.6l12.8 12.8\"/></svg>Declined</span>",
+      "css": ".ds-chip{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #2C323A;border-radius:20px;background:#1C2128;font-size:13px;font-weight:600}.ds-chip-confirmed{color:#C6F135}.ds-chip-muted{color:#A39E93}.ds-chip-clay{color:#E7A48A}"
+    },
+    {
+      "name": "Session Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "One hour on the shared week: time over subtitle, status on the right.",
+      "html": "<button class=\"ds-session\"><span class=\"ds-session-text\"><span class=\"ds-session-time\">07:00</span><span class=\"ds-session-sub\">Rina · Harbor Club</span></span><span class=\"ds-chip ds-chip-confirmed\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.5 2.5L16 9.5\"/></svg>Confirmed</span></button>",
+      "css": ".ds-session{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,system-ui,sans-serif;display:flex;align-items:center;width:100%;padding:16px;border:1px solid #2C323A;border-radius:12px;background:#1C2128;text-align:left;cursor:pointer}.ds-session:hover{background:#23262A}.ds-session:active{background:#2C323A}.ds-session:focus-visible{outline:2px solid #C6F135;outline-offset:2px}.ds-session-text{flex:1;display:flex;flex-direction:column;gap:4px}.ds-session-time{color:#F4F1EA;font-size:16px;font-weight:600}.ds-session-sub{color:#A39E93;font-size:14px}.ds-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #2C323A;border-radius:20px;background:#1C2128;font-size:13px;font-weight:600}.ds-chip-confirmed{color:#C6F135}"
+    },
+    {
+      "name": "Hour Row",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Signature schedule row: the hour is the largest text.",
+      "html": "<div class=\"ds-hour\"><span class=\"ds-hour-time\">18:00</span><span class=\"ds-hour-sub\">Open · Main floor</span></div>",
+      "css": ".ds-hour{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,system-ui,sans-serif;display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid #2C323A;border-radius:12px;background:#1C2128}.ds-hour:hover{background:#23262A}.ds-hour:focus-visible{outline:2px solid #C6F135;outline-offset:2px}.ds-hour-time{color:#F4F1EA;font-size:28px;font-weight:600;line-height:1.2}.ds-hour-sub{color:#A39E93;font-size:14px}"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Bottom tabs; the selected tab is lime and labeled.",
+      "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab ds-tab-on\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M4 11l8-7 8 7v9H4z\"/></svg><span>Home</span></button><button class=\"ds-tab\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/></svg><span>Week</span></button><button class=\"ds-tab\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 20c1.5-4 14.5-4 16 0\"/></svg><span>Profile</span></button></nav>",
+      "css": ".ds-tabs{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,system-ui,sans-serif;display:flex;height:64px;background:#121417}.ds-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:none;background:transparent;color:#A39E93;font-size:11px;font-weight:600;cursor:pointer}.ds-tab:hover{background:rgba(244,241,234,.04)}.ds-tab:active{background:rgba(244,241,234,.08)}.ds-tab:focus-visible{outline:2px solid #C6F135;outline-offset:-2px}.ds-tab-on{color:#C6F135}"
+    },
+    {
+      "name": "Option Row",
+      "kind": "custom",
+      "refersTo": "option-row",
+      "description": "A named choice; the current row carries the word Current.",
+      "html": "<button class=\"ds-opt\"><span class=\"ds-opt-text\"><span class=\"ds-opt-title\">Harbor Club</span><span class=\"ds-opt-sub\">Main floor</span></span><span class=\"ds-opt-cur\">Current</span></button>",
+      "css": ".ds-opt{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,system-ui,sans-serif;display:flex;align-items:center;width:100%;min-height:56px;padding:12px 16px;border:1px solid #2C323A;border-radius:12px;background:#1C2128;text-align:left;cursor:pointer}.ds-opt:hover{background:#23262A}.ds-opt:active{background:#2C323A}.ds-opt:focus-visible{outline:2px solid #C6F135;outline-offset:2px}.ds-opt-text{flex:1;display:flex;flex-direction:column}.ds-opt-title{color:#F4F1EA;font-size:16px;font-weight:600}.ds-opt-sub{color:#A39E93;font-size:13px}.ds-opt-cur{color:#C6F135;font-size:13px;font-weight:600}"
+    },
+    {
+      "name": "Empty State",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A quiet card when a list has nothing to show.",
+      "html": "<div class=\"ds-empty\"><div class=\"ds-empty-title\">No hours yet</div><div class=\"ds-empty-msg\">When your PT publishes an hour, it shows up here.</div></div>",
+      "css": ".ds-empty{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,system-ui,sans-serif;padding:24px;border:1px solid #2C323A;border-radius:12px;background:#1C2128}.ds-empty-title{color:#F4F1EA;font-size:18px;font-weight:600;margin-bottom:6px}.ds-empty-msg{color:#A39E93;font-size:14px}"
+    },
+    {
+      "name": "Week Mark",
+      "kind": "custom",
+      "description": "Seven days, one lime bar. App icon and splash.",
+      "html": "<svg class=\"ds-mark\" width=\"88\" height=\"88\" viewBox=\"0 0 100 100\"><rect width=\"100\" height=\"100\" rx=\"22\" fill=\"#121417\"/><g fill=\"#F4F1EA\"><rect x=\"21.5\" y=\"40\" width=\"7\" height=\"38\" rx=\"3.5\"/><rect x=\"32\" y=\"26\" width=\"7\" height=\"52\" rx=\"3.5\"/><rect x=\"42.5\" y=\"34\" width=\"7\" height=\"44\" rx=\"3.5\"/><rect x=\"63.5\" y=\"30\" width=\"7\" height=\"48\" rx=\"3.5\"/><rect x=\"74\" y=\"22\" width=\"7\" height=\"56\" rx=\"3.5\"/><rect x=\"84.5\" y=\"38\" width=\"7\" height=\"40\" rx=\"3.5\"/></g><rect x=\"53\" y=\"6\" width=\"7\" height=\"72\" rx=\"3.5\" fill=\"#C6F135\"/></svg>",
+      "css": ".ds-mark{display:block}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Training Log",
+    "overview": "Weekset looks like a coach's notebook left open on a dark gym floor. Each page is one hour. The time is the headline, written large in chalk. Under it, in a quieter hand, are who it's with and what happened. Everything else stays out of the way. The PT writes this log between sets, often holding the phone in one hand, so the system is built for reading at a glance and acting with the thumb: a few sizes, one accent, and wide, honest touch targets.\n\nThe log is a record, not a storefront. Nothing in the system sells: no class-catalog grids, studio photo cards, price chips, or star ratings. A row shows an hour and a status, never a pitch. The palette is dark only, a single charcoal room with no light theme to keep in step with it.\n\nRestraint carries the voice. The UI uses the same plain, short sentences as the app's text, set in the platform's own face. Lime is a single mark of attention, like the one lit bar in the week mark. Surfaces are told apart by tone and a hairline edge, not by shadow.",
+    "keyCharacteristics": [
+      "Dark only: charcoal floor, chalk-paper type, one lime accent.",
+      "The hour is the largest text on any schedule row.",
+      "Flat surfaces separated by tone and a 1px chalk line; no shadows.",
+      "One 12px corner radius across cards, fields, buttons, and rows.",
+      "System type (SF Pro / Roboto) at a small, fixed set of sizes.",
+      "Status is always a word plus an icon, never color alone."
+    ],
+    "rules": [
+      {
+        "name": "The One Lit Bar Rule",
+        "body": "A screen has one lime focal point, the way the week mark has one lit bar. If two lime elements fight for attention, one of them is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Chalk Rule",
+        "body": "Type is Chalk Paper, never pure white. Muted type is the warm Worn Muted, never a cool gray.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hour Is the Headline Rule",
+        "body": "On any row that represents a slot of time, the time is set at Headline Medium (28px) and is the largest text on the row. The person, branch, or status sits under it or beside it, smaller.",
+        "section": "typography"
+      },
+      {
+        "name": "The Chalk Edge Rule",
+        "body": "A surface is lifted by a 1px Chalk Line border and one step of tone, never by a drop shadow or a glow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** set the hour at 28px / 600 Chalk Paper on every row that represents a slot of time.",
+      "**Do** keep one Signal Lime (#C6F135) focal point per screen, with Floor Charcoal (#121417) text on it.",
+      "**Do** separate surfaces with Bench Card (#1C2128) and a 1px Chalk Line (#2C323A) border.",
+      "**Do** give every action at least 48px of height, full width at the bottom of the screen.",
+      "**Do** show status with a word and an icon together.",
+      "**Do** use the 24px gutter and the single 12px radius."
+    ],
+    "donts": [
+      "**Don't** build a booking marketplace: no class-catalog grids, studio photo cards, price chips, or star ratings.",
+      "**Don't** add a light theme or a light surface; the app is dark only.",
+      "**Don't** use drop shadows, glows, or gradients to lift a surface.",
+      "**Don't** use pure white or cool gray type; use Chalk Paper (#F4F1EA) and Worn Muted (#A39E93).",
+      "**Don't** use Warning Clay (#E7A48A) for anything but errors and declines.",
+      "**Don't** set text below 11px or use weights other than 400 and 600."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "7a9c9764285614b9719ea3ca69bcf9e44db38d680cdcea9d9397ac4d8efd2871"
+  }
+}
