@@ -22,8 +22,8 @@ roles. At one center a client has exactly one trainer.
   and write the session record (note, sets, load) quickly. When roles
   conflict, design favors the trainer's moment.
 - **Client.** Checks their week, requests an open hour (once or repeated for
-  eight weeks, skipping a date), reads their own session log, and follows a
-  solo day the trainer assigned.
+  eight weeks, cancelling or moving one date), reads their own session log,
+  and follows a solo day the trainer assigned.
 - **Manager and center super admin.** Setup roles: branches, invites, people,
   assigning a trainer to a client. Operational tools, used less often.
 
@@ -59,7 +59,8 @@ timetable shows hours without the workout note.
 
 - Phase 1: access (email and password, invites, roles), the shared week
   (open/closed hours, requests, fixed week), the session log, and the solo
-  day (one of twelve movements, played as a silent loop).
+  day (movements from a library of twelve, each with room for a
+  silent demo loop; the loops themselves are not made yet).
 - Phase 2: session balance and the cancellation rule, reminders, moving one
   date, goal and limits, exercise progress, the solo log, a trainer who covers
   a session, and the manager's weekly summary.
@@ -89,7 +90,7 @@ timetable shows hours without the workout note.
 - Shipped screens and copy in `lib/`, catalogued in Widgetbook
   (`lib/widgetbook.dart`).
 - Product scope lives on the Weekset Notion page linked in `AGENTS.md`.
-- "HARBOR CLUB" in the welcome screen is a placeholder center name, not a
+- "Harbor Club" in Widgetbook, tests and field hints is a sample center, not a
   real customer. No testimonials, metrics, or real center data exist; do not
   invent them.
 
