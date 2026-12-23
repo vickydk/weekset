@@ -22,33 +22,54 @@ abstract final class AppTheme {
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.charcoal,
       colorScheme: scheme,
+      // Material widens small letters. The design does not.
       textTheme: const TextTheme(
         headlineMedium: TextStyle(
           color: AppColors.paper,
           fontSize: 28,
+          letterSpacing: 0,
           fontWeight: FontWeight.w600,
           height: 1.2,
         ),
         titleLarge: TextStyle(
           color: AppColors.paper,
           fontSize: 20,
+          letterSpacing: 0,
           fontWeight: FontWeight.w600,
         ),
         titleMedium: TextStyle(
           color: AppColors.paper,
           fontSize: 16,
+          letterSpacing: 0,
           fontWeight: FontWeight.w600,
         ),
-        bodyLarge: TextStyle(color: AppColors.paper, fontSize: 16, height: 1.4),
+        bodyLarge: TextStyle(
+          color: AppColors.paper,
+          fontSize: 16,
+          letterSpacing: 0,
+          height: 1.4,
+        ),
         bodyMedium: TextStyle(
           color: AppColors.muted,
           fontSize: 14,
+          letterSpacing: 0,
           height: 1.4,
         ),
         labelLarge: TextStyle(
           color: AppColors.charcoal,
           fontSize: 16,
+          letterSpacing: 0,
           fontWeight: FontWeight.w600,
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        elevation: 0,
+        backgroundColor: AppColors.card,
+        contentTextStyle: const TextStyle(color: AppColors.paper, fontSize: 14),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius),
+          side: const BorderSide(color: AppColors.line),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

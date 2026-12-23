@@ -1,37 +1,42 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/page_frame.dart';
 import '../../../core/widgets/primary_button.dart';
-import '../../auth/auth_api.dart';
+import '../../auth/login_screen.dart';
 import '../../auth/session_controller.dart';
 import '../domain/timezone_guess.dart';
 
-/// A PT starts alone. They land on Today and invite their own clients.
+/// A trainer starts alone. They land on Today and invite their own clients.
 class TrainerRegisterScreen extends StatefulWidget {
   const TrainerRegisterScreen({
     required this.session,
-    required this.onBack,
+    required this.onLogIn,
+    this.offset,
     super.key,
   });
 
   final SessionController session;
-  final VoidCallback onBack;
+  final VoidCallback onLogIn;
+
+  /// The phone's offset, for a test.
+  final Duration? offset;
 
   @override
   State<TrainerRegisterScreen> createState() => _TrainerRegisterScreenState();
 }
 
-class _TrainerRegisterScreenState extends State<TrainerRegisterScreen> {
+class _TrainerRegisterScreenState extends State<TrainerRegisterScreen>
+    with Acting {
   final _name = TextEditingController();
   final _workplace = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  final _timezone = TextEditingController(
-    text: timezoneFor(DateTime.now().timeZoneOffset),
+  late final _guess = timezoneFor(
+    widget.offset ?? DateTime.now().timeZoneOffset,
   );
-  var _busy = false;
-  String? _error;
+  late final _timezone = TextEditingController(text: _guess);
 
   @override
   void dispose() {
@@ -43,26 +48,16 @@ class _TrainerRegisterScreenState extends State<TrainerRegisterScreen> {
     super.dispose();
   }
 
-  String? _missing() {
-    if (_name.text.trim().isEmpty) return 'Enter your name.';
-    if (_workplace.text.trim().isEmpty) return 'Enter where you train.';
-    if (!_email.text.contains('@')) return 'Check the email.';
-    if (_password.text.length < 8) {
-      return 'The password needs at least 8 characters.';
-    }
-    if (_timezone.text.trim().isEmpty) return 'Enter the timezone.';
-    return null;
-  }
-
   Future<void> _submit() async {
-    final missing = _missing();
-    setState(() {
-      _error = missing;
-      _busy = missing == null;
-    });
-    if (missing != null) return;
-    String? error;
-    try {
+    final l10n = context.l10n;
+    final problem = _name.text.trim().isEmpty
+        ? l10n.enterName
+        : _workplace.text.trim().isEmpty
+        ? l10n.enterWorkplace
+        : accountProblem(l10n, email: _email.text, password: _password.text) ??
+              (_timezone.text.trim().isEmpty ? l10n.enterTimezone : null);
+    if (problem != null) return refuse(problem);
+    await act(() async {
       final session = await widget.session.api.openWorkspace(
         email: _email.text.trim(),
         password: _password.text,
@@ -71,81 +66,51 @@ class _TrainerRegisterScreenState extends State<TrainerRegisterScreen> {
         timezone: _timezone.text.trim(),
       );
       await widget.session.adopt(session);
-    } on AuthException catch (err) {
-      error = err.message == 'email already in use'
-          ? 'This email already has an account. Log in instead.'
-          : 'Check the email and the timezone.';
-    } on Object {
-      error = 'No account yet. Check the connection and try again.';
-    }
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _error = error;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-          children: [
-            const Text(
-              'Start as a PT',
-              style: TextStyle(
-                color: AppColors.paper,
-                fontSize: 28,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'You invite your own clients. No center is needed.',
-              style: TextStyle(color: AppColors.muted, fontSize: 16),
-            ),
-            const SizedBox(height: 24),
-            AppTextField(label: 'Name', hint: 'Alex Tan', controller: _name),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: 'Where you train',
-              hint: 'Harbor Club',
-              controller: _workplace,
-            ),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: 'Email',
-              hint: 'alex@harbor.club',
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-            ),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: 'Password',
-              hint: 'At least 8 characters',
-              controller: _password,
-              obscureText: true,
-            ),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: 'Timezone',
-              hint: 'Asia/Jakarta',
-              controller: _timezone,
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(color: AppColors.clay)),
-            ],
-            const SizedBox(height: 24),
-            PrimaryButton(
-              label: _busy ? 'Creating' : 'Create account',
-              onPressed: _busy ? null : _submit,
-            ),
-            TextButton(onPressed: widget.onBack, child: const Text('Back')),
-          ],
+    final l10n = context.l10n;
+    return PageFrame(
+      eyebrow: l10n.roleTrainer,
+      title: l10n.startWithClients,
+      lead: l10n.startWithClientsLead,
+      error: error,
+      actions: [
+        PrimaryButton(
+          label: l10n.createAccount,
+          onPressed: busy ? null : _submit,
         ),
-      ),
+        TextLink(label: l10n.haveAccount, onPressed: widget.onLogIn),
+      ],
+      children: [
+        AppTextField(
+          label: l10n.yourName,
+          hint: 'Alex Rivera',
+          controller: _name,
+          autofill: AutofillHints.name,
+        ),
+        const SizedBox(height: 16),
+        AppTextField(
+          label: l10n.whereYouTrain,
+          hint: 'Harbor Club',
+          controller: _workplace,
+        ),
+        const SizedBox(height: 16),
+        EmailField(controller: _email),
+        const SizedBox(height: 16),
+        NewPasswordField(controller: _password),
+        // The phone's offset names the zone in Indonesia. Elsewhere it is typed.
+        if (_guess.isEmpty) ...[
+          const SizedBox(height: 16),
+          AppTextField(
+            label: l10n.timezone,
+            hint: 'Asia/Jakarta',
+            controller: _timezone,
+          ),
+        ],
+      ],
     );
   }
 }

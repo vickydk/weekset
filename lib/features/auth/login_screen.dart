@@ -1,115 +1,121 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/page_frame.dart';
 import '../../core/widgets/primary_button.dart';
-import '../../core/widgets/secondary_button.dart';
+import 'auth_api.dart';
 import 'session_controller.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({
-    required this.session,
-    required this.onForgot,
-    required this.onBack,
-    super.key,
-  });
+  const LoginScreen({required this.session, required this.onForgot, super.key});
 
   final SessionController session;
   final VoidCallback onForgot;
-  final VoidCallback onBack;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends State<LoginScreen> with Acting {
   final _email = TextEditingController();
   final _password = TextEditingController();
-  var _busy = false;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.session.addListener(_changed);
-  }
-
-  void _changed() {
-    if (mounted) setState(() {});
-  }
 
   @override
   void dispose() {
-    widget.session.removeListener(_changed);
     _email.dispose();
     _password.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    setState(() => _busy = true);
-    try {
-      await widget.session.login(email: _email.text, password: _password.text);
-    } on Object {
-      // The controller keeps the message.
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    var wrong = false;
+    await act(() async {
+      try {
+        await widget.session.login(
+          email: _email.text.trim(),
+          password: _password.text,
+        );
+      } on AuthException catch (err) {
+        wrong = err.status == 401;
+        rethrow;
+      }
+    });
+    if (wrong && mounted) refuse(context.l10n.wrongLogin);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-          children: [
-            const Text(
-              'Log in',
-              style: TextStyle(
-                color: AppColors.paper,
-                fontSize: 28,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Use the email you registered.',
-              style: TextStyle(color: AppColors.muted, fontSize: 16),
-            ),
-            const SizedBox(height: 24),
-            AppTextField(
-              label: 'Email',
-              hint: 'maya@harbor.club',
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-            ),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: 'Password',
-              hint: 'Password',
-              controller: _password,
-              obscureText: true,
-            ),
-            if (widget.session.error != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                widget.session.error!,
-                style: const TextStyle(color: AppColors.clay),
+    final l10n = context.l10n;
+    return PageFrame(
+      title: l10n.logIn,
+      lead: l10n.logInLead,
+      error: error,
+      actions: [
+        PrimaryButton(label: l10n.logIn, onPressed: busy ? null : _submit),
+        TextLink(label: l10n.forgotPassword, onPressed: widget.onForgot),
+      ],
+      children: [
+        AutofillGroup(
+          child: Column(
+            children: [
+              EmailField(controller: _email),
+              const SizedBox(height: 16),
+              AppTextField(
+                label: l10n.password,
+                hint: l10n.password,
+                controller: _password,
+                obscureText: true,
+                autofill: AutofillHints.password,
               ),
             ],
-            const SizedBox(height: 24),
-            PrimaryButton(
-              label: _busy ? 'Log in' : 'Log in',
-              onPressed: _busy ? null : _submit,
-            ),
-            SecondaryButton(
-              label: 'Forgot password?',
-              onPressed: widget.onForgot,
-            ),
-            SecondaryButton(label: 'Back', onPressed: widget.onBack),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
+}
+
+class EmailField extends StatelessWidget {
+  const EmailField({required this.controller, super.key});
+
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) => AppTextField(
+    label: context.l10n.email,
+    hint: 'maya@harbor.club',
+    controller: controller,
+    keyboardType: TextInputType.emailAddress,
+    autofill: AutofillHints.email,
+  );
+}
+
+class NewPasswordField extends StatelessWidget {
+  const NewPasswordField({required this.controller, this.label, super.key});
+
+  final TextEditingController controller;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) => AppTextField(
+    label: label ?? context.l10n.password,
+    hint: context.l10n.passwordHint,
+    controller: controller,
+    obscureText: true,
+    autofill: AutofillHints.newPassword,
+  );
+}
+
+/// What is wrong with a new account's fields, or null.
+String? accountProblem(
+  AppLocalizations l10n, {
+  required String email,
+  required String password,
+  String? name,
+}) {
+  if (name != null && name.trim().isEmpty) return l10n.enterName;
+  if (!email.contains('@')) return l10n.checkEmail;
+  if (password.length < 8) return l10n.passwordTooShort;
+  return null;
 }

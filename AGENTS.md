@@ -4,9 +4,9 @@ This is **Weekset**: a Flutter/Dart app that ships **Android and iOS from one co
 
 Assistants must follow this file. Do not invent a second stack (React Native, native-only, web, desktop) unless the user explicitly asks. Prefer small, reviewable changes. Match existing code once the Flutter project exists.
 
-Canonical product context: [Weekset on Notion](https://app.notion.com/p/c9f885f46cd582c0ae6f811d74793e03). A PT starts alone in their own workspace, or belongs to a fitness center with many trainers and many clients. At one center a client has one trainer. Phase 1 is access, the shared week, the session log, and the solo day. A center grants its roles; a PT without a center invites their own clients. Manager and center registration shows only with `--dart-define=SHOW_CENTER_ROLES=true`. Workout notes stay between the client and their trainer.
+Canonical product context: [Weekset on Notion](https://app.notion.com/p/c9f885f46cd582c0ae6f811d74793e03). A trainer starts alone in their own workspace, or belongs to a fitness center with many trainers and many clients. At one center a client has one trainer. Phase 1 is access, the shared week, the session log, and the solo day. Phase 2 adds the balance, reminders, progress, cover trainers, and the weekly summary. Say "trainer", never "PT". Decisions are in [docs/phase-2-decisions.md](docs/phase-2-decisions.md). A center grants its roles; a trainer without a center invites their own clients. Manager and center registration shows only with `--dart-define=SHOW_CENTER_ROLES=true`. Workout notes stay between the client and their trainer.
 
-These working rules come from STRAOUR. The product does not. Do not copy STRAOUR features (rides, maps, garage, Firebase Auth) into this repo.
+These working rules come from STRAOUR. The product does not. Do not copy STRAOUR features (rides, maps, garage, Firebase Auth) into this repo. Firebase is used for push alerts only.
 
 # Quick orientation
 
@@ -29,15 +29,16 @@ lib/
   widgetbook.dart           # Widgetbook entry
   app.dart
   core/                     # theme, routing, network, secure storage
+  l10n/                     # app_en.arb and app_id.arb, then flutter gen-l10n
+  widgetbook/               # sample pages and a fake API for them
   features/
-    auth/
-    schedule/               # availability, requests, fixed week
-    session_log/
-    solo_plan/
-    client/                 # client shell
-    trainer/                # trainer shell
-    center/                 # center shell
-test/                       # *_test.dart next to the behavior they cover
+    auth/  shell/  home/  inbox/  profile/
+    schedule/               # hours, requests, fixed week, cancel, move
+    session_log/  solo/  exercise/  progress/
+    balance/  clients/      # session balance, the trainer's clients
+    reminders/              # phone reminders and push
+    manager/                # people, timetable, weekly summary, branches
+test/                       # test/pages opens every catalogue page
 android/
 ios/
 ```
@@ -69,6 +70,7 @@ flutter run -t lib/widgetbook.dart
 
 - Format Dart with `dart format` (trailing commas, 80-column default unless `analysis_options.yaml` says otherwise).
 - Treat `flutter analyze` issues as blockers, not noise. Do not ignore lints to land a change.
+- Words a client or trainer reads go into both `lib/l10n/app_en.arb` and `app_id.arb`; run `flutter gen-l10n` after a change. A test fails when one is missing.
 - Codegen (`build_runner`, Widgetbook generator, json_serializable, etc.) belongs in the same PR as the annotations that require it. Commit generated files the project already commits; do not fight that convention.
 - Android and iOS must both build. Do not land a Dart-only change that breaks Gradle or Xcode without checking.
 
@@ -112,14 +114,9 @@ Include what you ran (`flutter analyze`, `flutter test`, Widgetbook target, iOS 
 
 Weekset uses [Widgetbook](https://docs.widgetbook.io) as the visual catalogue for reusable widgets and screens. The catalogue is part of the product, not an optional demo.
 
-**Entry:** `lib/widgetbook.dart` (run with `flutter run -t lib/widgetbook.dart`). Use `@App()` + `widgetbook_generator` / `build_runner` unless the repo already uses a manual `directories` tree — then match that.
+**Entry:** `lib/widgetbook.dart` (run with `flutter run -t lib/widgetbook.dart`).
 
-**Use cases:** colocate as `*.widgetbook.dart` next to the widget (or under `lib/**/widgetbook/` if that pattern is already present). Each use case is:
-
-```dart
-@UseCase(name: 'default', type: LoginScreen)
-Widget buildLoginScreenUseCase(BuildContext context) { /* … */ }
-```
+**Use cases:** pages are listed per role in `lib/widgetbook/*.widgetbook.dart`, with the fake API in `sample_club.dart`. Small widgets are in `lib/core/widgets/foundations.widgetbook.dart`. `lib/widgetbook.dart` is a manual tree. `test/pages/` opens every listed page in both languages, on a small phone, and with large text, so a new page needs only its entry.
 
 Rules:
 

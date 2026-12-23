@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../core/l10n/l10n.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/page_frame.dart';
 import '../../core/widgets/primary_button.dart';
+import '../auth/login_screen.dart';
 import '../auth/session_controller.dart';
 
 /// Opens the fitness center, the first branch, and the super-admin membership.
@@ -15,15 +17,14 @@ class CenterRegisterScreen extends StatefulWidget {
   State<CenterRegisterScreen> createState() => _CenterRegisterScreenState();
 }
 
-class _CenterRegisterScreenState extends State<CenterRegisterScreen> {
+class _CenterRegisterScreenState extends State<CenterRegisterScreen>
+    with Acting {
   final _center = TextEditingController();
   final _branch = TextEditingController();
   final _timezone = TextEditingController(text: 'Asia/Jakarta');
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  var _busy = false;
-  String? _error;
 
   @override
   void dispose() {
@@ -37,98 +38,52 @@ class _CenterRegisterScreenState extends State<CenterRegisterScreen> {
   }
 
   Future<void> _submit() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
+    if (_center.text.trim().isEmpty || _branch.text.trim().isEmpty) {
+      return refuse('Enter the center and its first branch.');
+    }
+    final problem = accountProblem(
+      context.l10n,
+      name: _name.text,
+      email: _email.text,
+      password: _password.text,
+    );
+    if (problem != null) return refuse(problem);
+    await act(() async {
       final session = await widget.session.api.openCenter(
-        email: _email.text,
+        email: _email.text.trim(),
         password: _password.text,
-        displayName: _name.text,
-        centerName: _center.text,
-        branchName: _branch.text,
-        timezone: _timezone.text,
+        displayName: _name.text.trim(),
+        centerName: _center.text.trim(),
+        branchName: _branch.text.trim(),
+        timezone: _timezone.text.trim(),
       );
       await widget.session.adopt(session);
-    } on Object {
-      if (mounted) {
-        setState(
-          () => _error = 'Check the center, the branch, and the account.',
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-          children: [
-            const Text(
-              'Open your center',
-              style: TextStyle(
-                color: AppColors.paper,
-                fontSize: 28,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'This account can invite managers right away.',
-              style: TextStyle(color: AppColors.muted, fontSize: 16),
-            ),
-            const SizedBox(height: 24),
-            AppTextField(
-              label: 'Center',
-              hint: 'Harbor Club',
-              controller: _center,
-            ),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: 'First branch',
-              hint: 'Downtown',
-              controller: _branch,
-            ),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: 'Timezone',
-              hint: 'Asia/Jakarta',
-              controller: _timezone,
-            ),
-            const SizedBox(height: 16),
-            AppTextField(label: 'Name', hint: 'Ada', controller: _name),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: 'Email',
-              hint: 'ada@harbor.club',
-              controller: _email,
-            ),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: 'Password',
-              hint: 'At least 8 characters',
-              controller: _password,
-              obscureText: true,
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(color: AppColors.clay)),
-            ],
-            const SizedBox(height: 24),
-            PrimaryButton(
-              label: 'Create center',
-              onPressed: _busy ? null : _submit,
-            ),
-          ],
-        ),
-      ),
+    return PageFrame(
+      title: 'Open your center',
+      lead: 'This account can invite managers right away.',
+      error: error,
+      actions: [
+        PrimaryButton(label: 'Create center', onPressed: busy ? null : _submit),
+      ],
+      children: [
+        for (final (label, hint, controller) in [
+          ('Center', 'Harbor Club', _center),
+          ('First branch', 'Downtown', _branch),
+          ('Timezone', 'Asia/Jakarta', _timezone),
+          ('Your name', 'Ada Park', _name),
+        ]) ...[
+          AppTextField(label: label, hint: hint, controller: controller),
+          const SizedBox(height: 16),
+        ],
+        EmailField(controller: _email),
+        const SizedBox(height: 16),
+        NewPasswordField(controller: _password),
+      ],
     );
   }
 }

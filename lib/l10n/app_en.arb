@@ -1,0 +1,1731 @@
+{
+  "@@locale": "en",
+  "accountReady": "Account ready",
+  "accountReadyLead": "No center has invited you yet. There is no menu until a trainer, a manager or a center sends you a link or a code.",
+  "add": "Add",
+  "addBalanceLater": "You can set the balance after the client joins.",
+  "addClient": "Add client",
+  "addClientLead": "Name the client. You get a link to send to them.",
+  "addCount": "{n, plural, =1{Add 1 session} other{Add {n} sessions}}",
+  "@addCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "addExercise": "Add exercise",
+  "addFirstExercise": "Add first exercise",
+  "addFromLibrary": "Add from library",
+  "addHours": "Add hours",
+  "addSessions": "Add sessions",
+  "addSessionsLead": "{left} now. {name} sees this in the balance.",
+  "@addSessionsLead": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addToDay": "Add to this day",
+  "addToLog": "Add to log",
+  "alertChanges": "Changes",
+  "alertChangesSub": "A session is moved, cancelled or covered",
+  "alertRequests": "Requests",
+  "alertRequestsSub": "A request, and the answer to it",
+  "alerts": "Alerts",
+  "alertsLead": "Choose which alerts your phone shows.",
+  "alertsLeadShort": "Requests and changes",
+  "allSetsDone": "All sets done",
+  "alreadyBooked": "Already booked",
+  "alreadyLogged": "{name} already logged it",
+  "@alreadyLogged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyLoggedLead": "Changing the plan does not change what was logged.",
+  "answerBy": "Answer by {when}, or {hour} stays booked.",
+  "@answerBy": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "askAboutPain": "Ask {name} about pain or limits before you start.",
+  "@askAboutPain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "askDelete": "Ask to delete my account",
+  "askFor": "Ask for {hour}",
+  "@askFor": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "askNewLink": "Ask for a new link",
+  "askedFor": "Asked for",
+  "asksFor": "You asked for {hour}",
+  "@asksFor": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "assignDay": "Assign this day",
+  "assignLead": "Separate from a booked session. {name} trains alone.",
+  "@assignLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assignSolo": "Assign a solo day",
+  "back": "Back",
+  "backToHours": "Back to open hours",
+  "backToLogIn": "Back to log in",
+  "backToPlan": "Back to the plan",
+  "backToProfile": "Back to profile",
+  "backToSchedule": "Back to schedule",
+  "backToWeek": "Back to this week",
+  "balance": "Balance",
+  "balanceGoes": "Balance goes from {from} to {to}",
+  "@balanceGoes": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "bestLoad": "Best {load} kg",
+  "@bestLoad": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      }
+    }
+  },
+  "bestOf": "{name}, best {load} kg",
+  "@bestOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "load": {
+        "type": "String"
+      }
+    }
+  },
+  "bookedNow": "Booked now",
+  "bookedSessions": "Booked sessions",
+  "byPerson": "{day}, by {name}",
+  "@byPerson": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canStillBook": "You can still book",
+  "canWaiveLater": "You can waive a missed session later.",
+  "cancel": "Cancel",
+  "cancelAndUse": "Cancel and use 1 session",
+  "cancelInvite": "Cancel this invite",
+  "cancelRequest": "Cancel request",
+  "cancelRequestLead": "It is not confirmed yet, so it uses no session.",
+  "cancelRequestTitle": "Cancel this request?",
+  "cancelSession": "Cancel session",
+  "cancelledLead": "{when} is open again. {name} gets a notice.",
+  "@cancelledLead": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "centerCodeNeedsLogin": "A code from a center needs your account. Log in to use it.",
+  "change": "Change",
+  "changeDate": "Change date",
+  "changeIt": "Change it",
+  "changePassword": "Change password",
+  "changePasswordLead": "Your other phones are signed out.",
+  "changePlan": "Change the plan",
+  "checkAgain": "{day}. Is it still right?",
+  "@checkAgain": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "checkCount": "Enter a number of sessions, up to 500.",
+  "checkEmail": "Enter your email address.",
+  "checkEntry": "Check the entry. Old entries always stay.",
+  "checkLoad": "Enter a load in kg, such as 52.5.",
+  "checkReps": "Enter reps from 1 to 100.",
+  "checkYourEmail": "Check your email",
+  "chipComing": "Coming",
+  "chipCover": "Cover",
+  "chooseAnother": "Choose another movement",
+  "chooseEntry": "Tap the entry that is wrong",
+  "chooseHour": "Choose an hour",
+  "chooseMovement": "Choose this movement",
+  "chooseUse": "Choose how you use Weekset.",
+  "clientHas": "{name}: {left}",
+  "@clientHas": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "clientName": "Client name",
+  "clientNowHas": "{name} now: {left}.",
+  "@clientNowHas": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "clientSentNote": "{name} sent a note",
+  "@clientSentNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientWrote": "Client: {note}",
+  "@clientWrote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "clients": "Clients",
+  "clientsLead": "The people you train.",
+  "close": "Close",
+  "closedThisDate": "Closed this date",
+  "confirm": "Confirm",
+  "confirmAll": "Confirm all",
+  "confirmMove": "Confirm move",
+  "confirmOrDecline": "Confirm or decline",
+  "continueLabel": "Continue",
+  "continueWithEmail": "Continue with email",
+  "copied": "Copied.",
+  "copyMessage": "Copy the message",
+  "correctBalance": "Correct the balance",
+  "correctLead": "Old entries stay. {name} sees the correction and your note.",
+  "@correctLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "correctionHint": "Mon 21 Dec was counted by mistake",
+  "coverFor": "Cover for {name}",
+  "@coverFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coverLead": "{name} cannot come. Cancelling uses no session.",
+  "@coverLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coverMayNotRead": "Cannot read your goal and limits",
+  "coverMayRead": "Can read your goal and limits",
+  "coverOnce": "You cover this one session",
+  "coverSharedLead": "Cover for {name}. Access ends 24 hours after the session.",
+  "@coverSharedLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "coverTrains": "{name} trains you",
+  "@coverTrains": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createAccount": "Create account",
+  "createInvite": "Create invite",
+  "currentPassword": "Current password",
+  "dataAndDeletion": "Data and account deletion",
+  "datesLeftOut": "{n, plural, =1{1 date was left out. Tap it to pick another hour.} other{{n} dates were left out. Tap one to pick another hour.}}",
+  "@datesLeftOut": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "datesSent": "{n, plural, =1{1 date sent} other{{n} dates sent}}",
+  "@datesSent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dayHoursLead": "These hours repeat every week.",
+  "dayOpenCount": "{day}, {n} open",
+  "@dayOpenCount": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dayWith": "{day} with {name}.",
+  "@dayWith": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "days": "Days",
+  "decline": "Decline",
+  "declineAll": "Decline all",
+  "deleteLead": "We remove your account after we check the request.",
+  "deleteSentLead": "We will check it. Your account stays open until then.",
+  "deleteTitle": "Delete your account?",
+  "didClientTrain": "Did {name} train?",
+  "@didClientTrain": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "didClientTrainLead": "The start time has passed. Fill in the session log, or mark that {name} did not come.",
+  "@didClientTrainLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "didNotLoad": "This did not load",
+  "didTheyTrain": "Did they train?",
+  "done": "Done",
+  "doneBefore": "Done before",
+  "dropRequest": "Drop the request",
+  "duplicateSet": "Duplicate last set",
+  "earlyCancel": "Early cancel",
+  "editName": "Edit name",
+  "eitherUsesOne": "Either choice uses 1 session, so {from} becomes {to}. You can waive a missed session later.",
+  "@eitherUsesOne": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "email": "Email",
+  "emailStays": "Email stays {email}.",
+  "@emailStays": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "endAfterStart": "The end must be after the start.",
+  "enterClientName": "Enter the client's name.",
+  "enterCode": "Enter your code.",
+  "enterName": "Enter your name.",
+  "enterTimezone": "Enter your timezone, such as Asia/Jakarta.",
+  "enterWorkplace": "Enter the place where you train.",
+  "entry": "Entry",
+  "errAlreadyJoined": "You already joined here.",
+  "errBalanceNotStarted": "Set the opening balance first.",
+  "errBalanceStarted": "This balance has started already. Correct it instead.",
+  "errCannotCancel": "This session cannot be cancelled anymore.",
+  "errCannotMove": "This session cannot move. Pick another hour.",
+  "errCannotWaive": "This session does not count, so there is nothing to waive.",
+  "errChanged": "This changed meanwhile. Check it again.",
+  "errCheckFields": "Something is not filled in right. Check it and try again.",
+  "errChoiceMissing": "A client still needs a decision.",
+  "errClientOnly": "Only a client account can join a trainer.",
+  "errEmailInUse": "This email already has an account. Log in instead.",
+  "errHasSessions": "There are still sessions booked.",
+  "errHourBooked": "Someone booked this hour. Pick another one.",
+  "errInviteInvalid": "This invite was used or has expired. Ask for a new one.",
+  "errLogChanged": "This log was changed on another phone.",
+  "errMoveClosed": "The time to answer has passed.",
+  "errMoveLate": "It is too late to move this session.",
+  "errMoveWaiting": "A move already waits for an answer.",
+  "errNoFreeDates": "Every date is booked or closed.",
+  "errNotAllowed": "You cannot do this here.",
+  "errNotCovered": "This session has no cover trainer anymore.",
+  "errNotFound": "This is not here anymore.",
+  "errOffline": "No connection. Try again when you have a signal.",
+  "errResetInvalid": "This link was used or has expired. Ask for a new one.",
+  "errSessionNotStarted": "This session has not started yet.",
+  "errSessionStarted": "This session has started already.",
+  "errSignInAgain": "Log in again.",
+  "errSoloClosed": "This day is closed. It could be changed until the end of the next day.",
+  "errSoloLogged": "The client logged this day already.",
+  "errSuspended": "Your access here is paused.",
+  "errTooMany": "Too many tries. Wait a few minutes.",
+  "errTryAgain": "That did not work. Try again.",
+  "exerciseName": "Exercise",
+  "exercises": "Exercises",
+  "exercisesCount": "{n, plural, =1{1 exercise} other{{n} exercises}}",
+  "@exercisesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "exercisesDone": "{done} of {all} exercises done",
+  "@exercisesDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "exercisesLead": "The last load and the best load of each exercise.",
+  "expiresIn": "{n, plural, =1{Expires in 1 day} other{Expires in {n} days}}",
+  "@expiresIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "expiresToday": "Expires today",
+  "expiresTomorrow": "Expires tomorrow",
+  "finishDay": "Finish this day",
+  "finishSession": "Finish session",
+  "first": "First",
+  "fixedWeek": "Fixed week",
+  "fixedWeekAllSent": "Your trainer confirms them. You see the answer in your updates.",
+  "fixedWeekAsked": "{days} at {hour}. {n, plural, =1{1 date} other{{n} dates}} in 8 weeks.",
+  "@fixedWeekAsked": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fixedWeekDates": "{n, plural, =1{Fixed week, 1 date} other{Fixed week, {n} dates}}",
+  "@fixedWeekDates": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fixedWeekHint": "You can move or cancel one date. The other dates stay.",
+  "fixedWeekLead": "{hour} for the next 8 weeks. Your trainer confirms.",
+  "@fixedWeekLead": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "fixedWeekOn": "Fixed week: {days} at {hour}.",
+  "@fixedWeekOn": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotPassword": "Forgot password?",
+  "freeUntil": "Cancel for free until",
+  "from": "From",
+  "fromTo": "{first} kg to {last} kg",
+  "@fromTo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "getReminder": "Get a reminder?",
+  "getReminderLead": "One day before and two hours before each session. Only the hour and your trainer's name are shown.",
+  "goal": "Goal",
+  "goalAndLimits": "Goal and limits",
+  "goalHint": "Squat 60 kg by April",
+  "goalLeadClient": "For you and {name}. A cover trainer needs your yes. You can skip it.",
+  "@goalLeadClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalLeadTrainer": "For you and {name}. A cover trainer needs a yes from {name}.",
+  "@goalLeadTrainer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goodAfternoon": "Good afternoon, {name}",
+  "@goodAfternoon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goodEvening": "Good evening, {name}",
+  "@goodEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goodMorning": "Good morning, {name}",
+  "@goodMorning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hasToConfirm": "{name} has to confirm",
+  "@hasToConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hasYourNote": "{name} has your note",
+  "@hasYourNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "haveAccount": "I already have an account",
+  "haveCode": "I have a code",
+  "history": "History",
+  "historyEmpty": "Sessions appear after your trainer writes them.",
+  "hourIsOpen": "This hour is open. Your trainer confirms it.",
+  "hourIsYours": "{hour} is yours",
+  "@hourIsYours": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursBefore": "{n, plural, =1{1 hour before the start} other{{n} hours before the start}}",
+  "@hoursBefore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursOverlap": "These hours overlap.",
+  "hoursPublished": "Your hours are published.",
+  "hoursShort": "{n} h",
+  "@hoursShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "imComing": "I'm coming",
+  "inOneWeek": "In less than a week.",
+  "inWeeks": "{n, plural, =1{In 1 week.} other{In {n} weeks.}}",
+  "@inWeeks": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteCode": "Invite link or code",
+  "inviteMessage": "Join me on Weekset to book sessions and see your balance: {link}",
+  "@inviteMessage": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteMessageCode": "Join me on Weekset. Open the app, tap Create account, then Client, and paste this whole message: {code}",
+  "@inviteMessageCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteReady": "Invite ready",
+  "inviteReadyLead": "Send it to {name}. You see it only once.",
+  "@inviteReadyLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteUsed": "This invite was already used, or it has expired.",
+  "inviteUsedNext": "Message your trainer and ask for another invite. If you already joined, log in.",
+  "isConfirmed": "Confirmed.",
+  "isDeclined": "Declined.",
+  "isNew": "New",
+  "isOff": "Off",
+  "isOn": "On",
+  "join": "Join",
+  "joinTrainer": "Join {name}",
+  "@joinTrainer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTrainerConfirm": "{name} invited you. Join to book sessions and see your balance.",
+  "@joinTrainerConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTrainerLead": "{name} invited you. Create your account to book sessions and see your balance.",
+  "@joinTrainerLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joinWithCode": "Join with an invite",
+  "joinWithCodeLead": "Paste the message you got, the link or the code. It works once.",
+  "keepAccount": "Keep this account",
+  "keepBalance": "Keep the balance",
+  "keepHour": "Keep {hour}",
+  "@keepHour": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "keepIt": "Keep it",
+  "keepMyAccount": "Keep my account",
+  "keepRequest": "Keep the request",
+  "keepSession": "Keep this session",
+  "keepThisPhone": "Keep this phone",
+  "keptForAccount": "Kept for your account",
+  "language": "Language",
+  "languageLead": "Save to change the app's language. You stay signed in.",
+  "lastChecked": "Last checked",
+  "lastLoad": "last {load}",
+  "@lastLoad": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSession": "Last session",
+  "lastSessionShared": "Date, exercises and loads",
+  "lastTime": "Last time: {load} kg, {reps} reps.",
+  "@lastTime": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "lateFreeLead": "It starts soon, but a late cancel uses no session here.",
+  "less": "Less",
+  "lessLoad": "2.5 kg less",
+  "library": "Library",
+  "libraryLead": "Loops are short and have no sound.",
+  "limits": "Limits",
+  "limitsAskAgain": "Limits. Written a while ago, ask again",
+  "limitsChecked": "Limits. Checked {day}",
+  "@limitsChecked": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "limitsHint": "Left knee, no deep lunges",
+  "loadKg": "Load in kg",
+  "loading": "Loading",
+  "logAfterStart": "You can write the log after the session starts.",
+  "logCopied": "Copied from the last session. Change what is different.",
+  "logEditLead": "This log is saved. The client sees your changes.",
+  "logIn": "Log in",
+  "logInLead": "Use the email you registered.",
+  "logIsEmpty": "Add an exercise or a note first.",
+  "logNote": "Note",
+  "logNoteHint": "Hinge slower on the way down",
+  "logSaved": "Session log saved.",
+  "logged": "Logged",
+  "logsSent": "{n, plural, =1{1 session log was sent.} other{{n} session logs were sent.}}",
+  "@logsSent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "loop": "Loop",
+  "loopOf": "Silent video of {name}",
+  "@loopOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "markNoShow": "Mark no-show",
+  "markedNoShow": "Marked as no-show",
+  "membershipPaused": "Membership paused",
+  "membershipPausedLead": "{center} paused your access. Session notes stay with the center.",
+  "@membershipPausedLead": {
+    "placeholders": {
+      "center": {
+        "type": "String"
+      }
+    }
+  },
+  "more": "More",
+  "moreDates": "{n, plural, =1{1 more date, {day}.} other{{n} more dates, until {day}.}}",
+  "@moreDates": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "moreLoad": "2.5 kg more",
+  "moreSessions": "{n, plural, =1{One more session} other{{n} more sessions}}",
+  "@moreSessions": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "move": "Move",
+  "moveConfirmedLead": "{name} said yes. Your old hour is open again.",
+  "@moveConfirmedLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveDeclinedLate": "{name} said no to the new hour. Cancelling now counts as late.",
+  "@moveDeclinedLate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveDeclinedLead": "{name} said no to the new hour. You can cancel for free until {when}.",
+  "@moveDeclinedLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "moveFrom": "Move from {when}",
+  "@moveFrom": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "moveLead": "Your {hour} stays booked until {name} answers.",
+  "@moveLead": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveNoAnswer": "{name} did not answer in time.",
+  "@moveNoAnswer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveNoAnswerLate": "{name} did not answer in time. Cancelling now counts as late.",
+  "@moveNoAnswerLate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveRequestLead": "It is not confirmed yet, so your request moves right away.",
+  "moveUp": "Move up",
+  "moveWaitingLead": "{hour} stays yours. No answer by {when} ends the request.",
+  "@moveWaitingLead": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "movements": "{n, plural, =1{1 movement} other{{n} movements}}",
+  "@movements": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "name": "Name",
+  "nameAndEmail": "Name and email",
+  "newBalance": "New balance",
+  "newCount": "{n} new",
+  "@newCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "newPassword": "New password",
+  "newestFirst": "Newest change first.",
+  "nextExercise": "Next exercise",
+  "nextIs": "{name} is next.",
+  "@nextIs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nextOn": "Next {when}",
+  "@nextOn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "nextSessionWith": "Next session with {name}.",
+  "@nextSessionWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nextWeek": "Next week",
+  "noAnswerYet": "No answer yet",
+  "noCharge": "Late, but free",
+  "noClients": "No clients yet",
+  "noClientsCenter": "Your center assigns clients to you.",
+  "noClientsLead": "Add your first client and share a link.",
+  "noConnection": "No connection",
+  "noConnectionLead": "You stay signed in. Try again when you have a signal.",
+  "noDate": "No date",
+  "noDatesSaved": "No dates saved",
+  "noDatesSavedLead": "Every date is booked or closed. Try another time.",
+  "noExercises": "No exercises logged yet",
+  "noFixedWeek": "No fixed week",
+  "noHours": "No hours",
+  "noHoursOn": "No hours on {day}.",
+  "@noHoursOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "noHoursPublished": "No hours are published yet. They show up here when your trainer opens them.",
+  "noLogToCopy": "No earlier log to copy.",
+  "noLoopYet": "There is no video for this movement yet.",
+  "noOneBooked": "No one booked.",
+  "noOpenHours": "Nothing is open right now",
+  "noOpeningBalance": "{name} has not entered a starting balance",
+  "@noOpeningBalance": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noSessionToday": "No session today",
+  "noSessionsWeek": "No sessions this week.",
+  "noSoloLead": "Ask {name} if you want exercises for a day you train alone.",
+  "@noSoloLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noSoloToday": "No solo plan today",
+  "noTemplateLead": "Set your weekly hours. Clients can request them after you publish.",
+  "noUpdates": "No updates",
+  "noUpdatesClient": "Requests, answers and changes show up here.",
+  "noUpdatesTrainer": "Requests, cancellations and notes show up here.",
+  "nobodyWaits": "Nobody is waiting",
+  "notCounted": "Not counted yet",
+  "notCountedLead": "{name} has not entered a starting balance.",
+  "@notCountedLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notDone": "Not done",
+  "notNow": "Not now",
+  "notOpen": "Not open",
+  "notSaved": "Not saved",
+  "notStartedTrainer": "Enter how many sessions {name} has left today.",
+  "@notStartedTrainer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteFrom": "Note from {name}",
+  "@noteFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteRequired": "Write a short note for the client.",
+  "noteRequiredLabel": "Note (required)",
+  "nothingLogged": "Nothing logged",
+  "nothingPlanned": "Nothing planned",
+  "nothingShared": "Nothing shared",
+  "nothingSharedLead": "Ask {name} about pain or limits before you start.",
+  "@nothingSharedLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingWritten": "Nothing written yet",
+  "notice": "Notice",
+  "noticeBalanceLow": "Few sessions left",
+  "noticeBalanceReport": "Reported a mistake",
+  "noticeBalanceUntil": "The valid date is near",
+  "noticeCancelled": "Session cancelled. The hour is open",
+  "noticeClientAssigned": "A new client for you",
+  "noticeConfirmed": "Session confirmed",
+  "noticeCoverAnswered": "Answered about sharing notes",
+  "noticeCoverArranged": "Another trainer takes this session",
+  "noticeCoverAssigned": "You cover this session",
+  "noticeCoverEnded": "You no longer cover this session",
+  "noticeCoverReturned": "The usual trainer is back",
+  "noticeDeclined": "Request declined. The hour is open",
+  "noticeLateCancelled": "Late cancel",
+  "noticeMoveConfirmed": "Move confirmed",
+  "noticeMoveDeclined": "Move declined. The old hour stays",
+  "noticeMoveDropped": "The move request was dropped",
+  "noticeMoveRequested": "Wants to move this session",
+  "noticeMoved": "The request moved to this hour",
+  "noticeNoShow": "Marked as no-show",
+  "noticeOther": "Something changed",
+  "noticeRequested": "Asks for this hour",
+  "noticeSeriesCancelled": "Fixed week cancelled",
+  "noticeSeriesConfirmed": "Fixed week confirmed",
+  "noticeSeriesDeclined": "Fixed week declined",
+  "noticeSeriesRequested": "Asks for a fixed week",
+  "noticeSoloDone": "Finished a solo day",
+  "noticeTrainerAssigned": "You have a trainer",
+  "noticeTrainerChanged": "You have a new trainer",
+  "noticeTrainerLeft": "Your trainer left",
+  "noticeWaived": "This session does not count anymore",
+  "olderSessions": "Older sessions",
+  "onlyClientJoins": "Only a client can join a trainer.",
+  "onlyClientJoinsNext": "Sign out, then open the invite again with a client account.",
+  "onlyThisDate": "Only this date. The rest of your fixed week stays.",
+  "open": "Open",
+  "openHour": "Open hour",
+  "openHours": "Open hours",
+  "openIt": "Open",
+  "openLog": "Open session log",
+  "openPhoneSettings": "Open phone settings",
+  "openingLead": "How many sessions does {name} have left today? Counting starts now.",
+  "@openingLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partOf": "{done} of {all}",
+  "@partOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "password": "Password",
+  "passwordHint": "At least 8 characters",
+  "passwordSaved": "Password saved",
+  "passwordSavedLead": "Log in with your new password.",
+  "passwordTooShort": "Use at least 8 characters.",
+  "pasteCode": "Paste it here",
+  "pauseLoop": "Pause",
+  "personsDay": "{name}'s day",
+  "@personsDay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickAnotherHour": "Pick another hour",
+  "pickAnotherTime": "Pick another time",
+  "pickDays": "Pick your days",
+  "pickExerciseLead": "Pick one, or type its name.",
+  "playLoop": "Play",
+  "previousWeek": "Previous week",
+  "privacy": "Privacy",
+  "privacyLeadClient": "Your notes are for you and your trainer. A cover trainer needs your yes.",
+  "privacyLeadTrainer": "Client notes are for you and that client. A cover trainer needs a yes.",
+  "privacyPhone": "Unsent logs stay on this phone, encrypted, until they are sent or you sign out.",
+  "profile": "Profile",
+  "profileLeadCenters": "{center} is open now. Each center has its own week and history.",
+  "@profileLeadCenters": {
+    "placeholders": {
+      "center": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLeadTrainer": "{center}. You see only your clients.",
+  "@profileLeadTrainer": {
+    "placeholders": {
+      "center": {
+        "type": "String"
+      }
+    }
+  },
+  "progress": "Progress",
+  "publishHint": "Publish your hours so a client can request one.",
+  "readOnly": "You can read this, not change it.",
+  "reasonAdded": "Sessions added",
+  "reasonCorrection": "Correction",
+  "reasonOpening": "Opening balance",
+  "reasonOther": "Change",
+  "reasonWaived": "Waived",
+  "recentSessions": "Recent sessions",
+  "reminderDay": "Your session is tomorrow.",
+  "reminderHours": "Your session starts in two hours.",
+  "reminderTitle": "{day} {hour} with {name}",
+  "@reminderTitle": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders": "Reminders",
+  "remindersOff": "Reminders are off",
+  "remindersOffLead": "Your phone blocks alerts from Weekset. Booking still works.",
+  "remindersSub": "One day and two hours before a session",
+  "remove": "Remove",
+  "removeAnswers": "Remove my answers",
+  "removeDate": "Remove the date",
+  "removeDay": "Remove this day",
+  "removeExercise": "Remove exercise",
+  "removeSet": "Remove set",
+  "reportLead": "{name} gets a notice and can add a correction.",
+  "@reportLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportMistake": "Report a mistake",
+  "reportedLead": "Your balance stays at {n} until {name} adds a correction.",
+  "@reportedLead": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reps": "{n, plural, =1{1 rep} other{{n} reps}}",
+  "@reps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "repsLabel": "Reps",
+  "request": "Request",
+  "requestCancelled": "Request cancelled",
+  "requestEnded": "This request ended",
+  "requestEndedLead": "The time to answer has passed. {hour} stays booked.",
+  "@requestEndedLead": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "requestEveryWeek": "Ask for this every week",
+  "requestHour": "Request this hour",
+  "requestLead": "{when}. Confirming blocks this hour. Declining leaves it open.",
+  "@requestLead": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "requestSent": "Request sent",
+  "requestSentLead": "Your trainer will confirm or decline. The hour stays open until it is confirmed.",
+  "requestsCount": "{n, plural, =1{1 request} other{{n} requests}}",
+  "@requestsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "resetLead": "We will email you a link. It expires the same day.",
+  "resetPassword": "Reset password",
+  "resetSentLead": "If this email has an account, a link is on its way. It works once.",
+  "restLabel": "Rest",
+  "restSeconds": "{n} sec rest.",
+  "@restSeconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "roleClient": "Client",
+  "roleClientDetail": "Join with your trainer's invite",
+  "roleTrainer": "Trainer",
+  "roleTrainerDetail": "Start alone, then add your clients",
+  "rulesCount": "{n} hours, late cancel counts",
+  "@rulesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesFree": "{n} hours, late cancel is free",
+  "@rulesFree": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "saidComing": "Said yes",
+  "save": "Save",
+  "saveAndPublish": "Save and publish",
+  "saveCorrection": "Save correction",
+  "saveExercise": "Save exercise",
+  "saveLog": "Save log",
+  "saveName": "Save name",
+  "savePassword": "Save password",
+  "savePlan": "Save the plan",
+  "saveRules": "Save rules",
+  "saveSet": "Save set",
+  "savedNotSent": "Saved on this phone. Not sent yet.",
+  "savedOnline": "Saved online",
+  "scanLead": "{name} scans this with a phone camera. It works once.",
+  "@scanLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scanToJoin": "Scan to join",
+  "seconds": "{n} sec",
+  "@seconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "secondsLabel": "Seconds",
+  "seeChanges": "See every change",
+  "seeOpenHours": "See open hours",
+  "seeWhatWasDone": "See what was done",
+  "selected": "Selected",
+  "sendRequest": "Send request",
+  "sendResetLink": "Send reset link",
+  "sendTo": "Send to {name}",
+  "@sendTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sendsLater": "It sends when you open the app with a signal.",
+  "session": "Session",
+  "sessionCancelled": "Session cancelled",
+  "sessionRules": "Session rules",
+  "sessionRulesLead": "Clients see this before they cancel. Changes apply to later sessions only.",
+  "sessionStarted": "This session has started.",
+  "sessions": "Sessions",
+  "sessionsAndLogs": "Sessions and logs",
+  "sessionsCount": "{n, plural, =1{1 session} other{{n} sessions}}",
+  "@sessionsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsLeft": "{n, plural, =1{1 session left} other{{n} sessions left}}",
+  "@sessionsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsLeftNow": "Sessions left today",
+  "sessionsOver": "{n, plural, =1{1 session over} other{{n} sessions over}}",
+  "@sessionsOver": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionsToAdd": "Sessions to add",
+  "sessionsToday": "{n, plural, =1{1 session today} other{{n} sessions today}}",
+  "@sessionsToday": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "setHours": "Set hours",
+  "setNumber": "Set {n}",
+  "@setNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "setOpening": "Set the opening balance",
+  "setText": "{load} kg, {reps} reps",
+  "@setText": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "setsDone": "{done} of {all} sets done.",
+  "@setsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "setsLabel": "Sets",
+  "setsOf": "{sets, plural, =1{1 set} other{{sets} sets}} of {reps}",
+  "@setsOf": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "shareInvite": "Share the invite",
+  "shareLead": "Only for this session. Access for {name} ends 24 hours after it.",
+  "@shareLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareLink": "Share link",
+  "shareNo": "Do not share",
+  "shareWith": "Share with {name}?",
+  "@shareWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareYes": "Share with {name}",
+  "@shareYes": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shortLeft": "{n} left",
+  "@shortLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "shortOver": "{n} over",
+  "@shortOver": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "showQr": "Show QR code",
+  "signOut": "Sign out",
+  "signOutAnyway": "Sign out and delete them",
+  "silentLoop": "Short, repeating, without sound.",
+  "soloAssigned": "The solo day is saved.",
+  "soloDay": "Solo day",
+  "soloFinishedLead": "{name} can see this. You can change it until the end of tomorrow.",
+  "@soloFinishedLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "soloItem": "{sets, plural, =1{1 set} other{{sets} sets}}, {count}, {rest} sec rest",
+  "@soloItem": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "count": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "int"
+      }
+    }
+  },
+  "soloItemLead": "Sets, reps and rest. This is not a booked session.",
+  "soloLead": "Separate from your sessions with {name}. Tap a row to open it.",
+  "@soloLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffAccount": "A trainer account",
+  "start": "Start",
+  "startWithClients": "Start with your clients",
+  "startWithClientsLead": "No center needed. You can add your first client next.",
+  "startsWith": "{name} is first",
+  "@startsWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusCancelled": "Cancelled",
+  "statusCompleted": "Completed",
+  "statusConfirmed": "Confirmed",
+  "statusDeclined": "Declined",
+  "statusLateCancel": "Late cancel",
+  "statusNoShow": "No-show",
+  "statusRequested": "Requested",
+  "statusUpdateApp": "Update the app",
+  "staySignedIn": "Stay signed in",
+  "staysBooked": "{hour} stays booked",
+  "@staysBooked": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "stepOf": "{at} of {all}",
+  "@stepOf": {
+    "placeholders": {
+      "at": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "steps": "{n, plural, =1{1 step} other{{n} steps}}",
+  "@steps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "stepsLabel": "Steps",
+  "systemLanguage": "System",
+  "tabClients": "Clients",
+  "tabHome": "Home",
+  "tabHours": "Hours",
+  "tabSchedule": "Schedule",
+  "tabToday": "Today",
+  "talkAboutNext": "Talk about the next sessions when it suits you both.",
+  "tapInvite": "A link is shown only once. To share again, tap an invite, cancel it and make a new one.",
+  "tapSetToType": "Tap a set to type the load and the reps.",
+  "tapToClose": "Tap to close this date",
+  "tapToRequest": "Tap to request",
+  "templateKept": "Your weekly hours stay",
+  "thisPhone": "This phone",
+  "thisUsedNone": "This used no session.",
+  "thisUsedOne": "This used 1 session.",
+  "thisWeek": "This week",
+  "tickSets": "Tap a set to tick it.",
+  "time": "Time",
+  "timezone": "Timezone",
+  "tip": "Tip",
+  "to": "To",
+  "today": "Today",
+  "todaysSolo": "Today's solo plan",
+  "tooLateLead": "{n, plural, =1{It starts in less than 1 hour. You can still come, or cancel.} other{It starts in less than {n} hours. You can still come, or cancel.}}",
+  "@tooLateLead": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tooLateToMove": "Too late to move",
+  "trainAlone": "Train on your own",
+  "trainerCancelLead": "{name} gets a notice. No session is used.",
+  "@trainerCancelLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trainerCancelTitle": "Cancel this session?",
+  "trainerCancelled": "{name} cancelled. This uses no session.",
+  "@trainerCancelled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trainerKnowsComing": "{name} knows you are coming.",
+  "@trainerKnowsComing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trainerKnowsToo": "{name} knows too",
+  "@trainerKnowsToo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "trainerSendsInvite": "Your trainer sends the invite.",
+  "trendAfterThree": "A trend shows after three sessions.",
+  "trendLabel": "Load over time, from {first} kg to {last} kg",
+  "@trendLabel": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "tryAgain": "Try again",
+  "turnOnReminders": "Turn on reminders",
+  "unsentLead": "Some session logs on this phone are not sent yet. Signing out deletes them.",
+  "unsentTitle": "Not sent yet",
+  "upcoming": "Upcoming",
+  "updates": "Updates",
+  "updatesLead": "Each row opens what it is about.",
+  "updatesSub": "Requests and confirmations",
+  "useName": "Use \"{name}\"",
+  "@useName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "useOnline": "Use the online log",
+  "usesNone": "Uses no session",
+  "usesOne": "Uses 1 session",
+  "validUntil": "Valid until {day}",
+  "@validUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "validUntilDot": "Valid until {day}.",
+  "@validUntilDot": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "validUntilNewest": "Valid until {day}. Newest change first.",
+  "@validUntilNewest": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "validUntilOptional": "Valid until (optional)",
+  "waitingCount": "Waiting to join ({n})",
+  "@waitingCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "waitingFor": "Waiting for {name}",
+  "@waitingFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingLead": "{day}. {name} will confirm or decline.",
+  "@waitingLead": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingLead2": "These people have not opened their invite yet.",
+  "waitingToJoin": "Waiting to join",
+  "waive": "Waive this session",
+  "wantsToMove": "{name} wants to move",
+  "@wantsToMove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "weeklyTemplate": "Weekly hours",
+  "weeklyTemplateLead": "Clients can request these hours after you save.",
+  "welcomeLead": "See open hours, keep a fixed week, and read every session after it happens.",
+  "welcomeTitle": "Your week, with your trainer.",
+  "whatIsWrong": "What is wrong?",
+  "whatIsWrongHint": "I did not train that day",
+  "whereYouTrain": "Where you train",
+  "whichLog": "Which log is right?",
+  "whichLogLead": "This log was changed on another phone.",
+  "whoCancelsWhen": "When a cancel counts",
+  "willCount": "This session will count",
+  "willCountLead": "{n, plural, =1{It starts in less than 1 hour. If you cancel now, it still uses 1 session.} other{It starts in less than {n} hours. If you cancel now, it still uses 1 session.}}",
+  "@willCountLead": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "willNotCount": "This session will not count",
+  "willNotCountLead": "{n, plural, =1{It starts in more than 1 hour, so you can cancel without using a session.} other{It starts in more than {n} hours, so you can cancel without using a session.}}",
+  "@willNotCountLead": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutNotes": "Workout notes",
+  "worksOnce": "Works once. Expires in 7 days.",
+  "writeHours": "Write hours such as 07:00.",
+  "writeWhatIsWrong": "Write what is wrong.",
+  "writtenBy": "Written by {name}. You cannot edit this.",
+  "@writtenBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "writtenByAt": "Written by {name}. Edited {when}. You cannot edit this.",
+  "@writtenByAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "wrongLogin": "The email or the password is not right.",
+  "wrongPassword": "The current password is not right.",
+  "youAndTrainer": "You and your trainer",
+  "youAreComing": "You are coming",
+  "youChooseWhoSees": "You choose who sees",
+  "yourAccount": "Your account",
+  "yourAccountLead": "Trainer or manager. No menu until your center invites you.",
+  "yourCenters": "Your centers",
+  "yourCentersLead": "Each center has its own week, history and trainer.",
+  "yourClients": "Your clients",
+  "yourName": "Your name",
+  "yourTrainer": "Your trainer",
+  "yourWork": "Your work",
+  "yours": "Yours"
+}

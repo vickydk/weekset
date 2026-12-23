@@ -98,11 +98,12 @@ void main() {
     server.access = 'expired';
     final old = session.accessToken!;
     await Future.wait([
-      for (var i = 0; i < 3; i++) session.api.notifications(accessToken: old),
+      for (var i = 0; i < 3; i++)
+        session.api.call('GET', '/v1/notifications', accessToken: old),
     ]);
     expect(server.renewals, 1);
     expect(session.accessToken, 'access-2');
-    await session.api.notifications(accessToken: old);
+    await session.api.call('GET', '/v1/notifications', accessToken: old);
     expect(server.renewals, 1);
   });
 
