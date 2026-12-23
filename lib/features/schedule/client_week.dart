@@ -29,7 +29,7 @@ class WeekBooking {
 
   String get day => dayLabelOf(startsAt);
 
-  /// A session that can still be skipped.
+  /// A session that can still be cancelled.
   bool get isOpen =>
       status == SessionStatus.requested || status == SessionStatus.confirmed;
 
@@ -60,14 +60,14 @@ String _clock(String iso) {
   return '$hour:$minute';
 }
 
-/// Open hours the client can request, then the hours already asked for.
+/// The client's sessions, the open hours to request, and what is over.
 class ClientWeek extends StatelessWidget {
   const ClientWeek({
     required this.open,
     required this.bookings,
     this.onRequest,
     this.onRepeat,
-    this.onSkip,
+    this.onCancel,
     super.key,
   });
 
@@ -75,7 +75,9 @@ class ClientWeek extends StatelessWidget {
   final List<WeekBooking> bookings;
   final ValueChanged<HourSlot>? onRequest;
   final ValueChanged<HourSlot>? onRepeat;
-  final ValueChanged<WeekBooking>? onSkip;
+
+  /// Cancels one session, or one date of a fixed week.
+  final ValueChanged<WeekBooking>? onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +89,9 @@ class ClientWeek extends StatelessWidget {
     }
     return ListView(
       children: [
+        // What the client has comes before what they could still request.
+        for (final booking in bookings)
+          if (booking.isOpen) _booking(booking),
         for (final hour in open)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -139,27 +144,37 @@ class ClientWeek extends StatelessWidget {
             ),
           ),
         for (final booking in bookings)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: SessionCard(
-              time: booking.time,
-              title: booking.day.isEmpty
-                  ? booking.title
-                  : '${booking.day} · ${booking.title}',
-              status: booking.status,
-            ),
-          ),
-        if (onSkip != null)
-          for (final booking in bookings)
-            if (booking.seriesId.isNotEmpty && booking.isOpen)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: () => onSkip!(booking),
-                  child: Text('Skip ${booking.day} ${booking.time}'),
-                ),
-              ),
+          if (!booking.isOpen) _booking(booking),
       ],
+    );
+  }
+
+  Widget _booking(WeekBooking booking) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SessionCard(
+            time: booking.time,
+            title: booking.day.isEmpty
+                ? booking.title
+                : '${booking.day} · ${booking.title}',
+            status: booking.status,
+          ),
+          if (onCancel != null && booking.isOpen)
+            TextButton(
+              onPressed: () => onCancel!(booking),
+              child: Text(
+                booking.seriesId.isNotEmpty
+                    ? 'Skip this date'
+                    : booking.status == SessionStatus.requested
+                    ? 'Cancel request'
+                    : 'Cancel session',
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

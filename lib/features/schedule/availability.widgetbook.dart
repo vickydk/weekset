@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/status_chip.dart';
 import 'add_hours_dialog.dart';
 import 'availability_week.dart';
+import 'cancel_session_dialog.dart';
 import 'client_week.dart';
 
 WidgetbookFolder availabilityFolder() {
@@ -34,6 +35,23 @@ WidgetbookFolder availabilityFolder() {
           WidgetbookUseCase(name: 'empty', builder: _clientEmpty),
           WidgetbookUseCase(name: 'open hour', builder: _clientOpen),
           WidgetbookUseCase(name: 'requested', builder: _clientRequested),
+        ],
+      ),
+      WidgetbookComponent(
+        name: 'CancelSessionDialog',
+        useCases: [
+          WidgetbookUseCase(
+            name: 'request',
+            builder: (_) => _cancel(SessionStatus.requested),
+          ),
+          WidgetbookUseCase(
+            name: 'in time',
+            builder: (_) => _cancel(SessionStatus.confirmed),
+          ),
+          WidgetbookUseCase(
+            name: 'late, it counts',
+            builder: (_) => _cancel(SessionStatus.confirmed, late: true),
+          ),
         ],
       ),
     ],
@@ -90,9 +108,10 @@ Widget _clientOpen(BuildContext context) {
 
 Widget _clientRequested(BuildContext context) {
   return _frame(
-    const ClientWeek(
-      open: [],
-      bookings: [
+    ClientWeek(
+      open: const [],
+      onCancel: (_) {},
+      bookings: const [
         WeekBooking(
           id: '1',
           time: '07:00',
@@ -102,6 +121,22 @@ Widget _clientRequested(BuildContext context) {
           endsAt: '',
         ),
       ],
+    ),
+  );
+}
+
+Widget _cancel(SessionStatus status, {bool late = false}) {
+  return _frame(
+    CancelSessionDialog(
+      booking: WeekBooking(
+        id: '1',
+        time: '07:00',
+        title: 'Alex',
+        status: status,
+        startsAt: '2026-12-25T00:00:00Z',
+        endsAt: '2026-12-25T01:00:00Z',
+      ),
+      preview: CancelPreview(late: late, counts: late, cutoffHours: 12),
     ),
   );
 }

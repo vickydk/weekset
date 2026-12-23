@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../client/domain/trainer_invite.dart';
 import '../home/home_card.dart';
 import '../schedule/availability_week.dart';
+import '../schedule/cancel_session_dialog.dart';
 import '../schedule/client_week.dart';
 import '../schedule/history_page.dart';
 import '../schedule/inbox.dart';
@@ -596,7 +597,10 @@ class AuthApi {
       body: {'occurrence_on': occurrenceOn},
     );
     if (response.statusCode != 204) {
-      throw AuthException(_errorMessage(response, 'check the hours'));
+      throw AuthException(
+        _errorMessage(response, 'check the hours'),
+        status: response.statusCode,
+      );
     }
   }
 
@@ -620,6 +624,29 @@ class AuthApi {
         status: response.statusCode,
       );
     }
+  }
+
+  /// Whether a cancel is late and counts, if it happened now.
+  Future<CancelPreview> previewCancel({
+    required String accessToken,
+    required String id,
+    String? centerId,
+  }) async {
+    final response = await _authed(
+      'GET',
+      '/v1/bookings/$id/cancel-preview',
+      accessToken,
+      centerId: centerId,
+    );
+    if (response.statusCode != 200) {
+      throw AuthException(
+        _errorMessage(response, 'unexpected error'),
+        status: response.statusCode,
+      );
+    }
+    return CancelPreview.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
   }
 
   /// Confirms or declines every waiting date of a fixed week.

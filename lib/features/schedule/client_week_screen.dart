@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../core/format/dates.dart';
 import '../../core/theme/app_colors.dart';
+import '../auth/auth_api.dart';
 import '../auth/session_controller.dart';
 import 'availability_week.dart';
+import 'cancel_session_dialog.dart';
 import 'client_week.dart';
 
 /// The client's week: open hours to request, and the hours already asked for.
@@ -20,6 +22,7 @@ class _ClientWeekScreenState extends State<ClientWeekScreen> {
   List<HourSlot> _open = const [];
   List<WeekBooking> _bookings = const [];
   String? _error;
+  bool _cancelling = false;
 
   @override
   void initState() {
@@ -92,23 +95,61 @@ class _ClientWeekScreenState extends State<ClientWeekScreen> {
     }
   }
 
-  Future<void> _skip(WeekBooking booking) async {
-    final token = widget.session.accessToken;
-    if (token == null || booking.seriesId.isEmpty) return;
-    final parsed = DateTime.tryParse(booking.startsAt);
-    if (parsed == null) return;
+  Future<void> _cancel(WeekBooking booking) async {
+    if (_cancelling) return;
+    _cancelling = true;
     try {
-      await widget.session.api.skipOccurrence(
-        accessToken: token,
-        seriesId: booking.seriesId,
-        occurrenceOn: localDate(parsed),
+      final preview = await widget.session.api.previewCancel(
+        accessToken: widget.session.accessToken ?? '',
+        id: booking.id,
         centerId: widget.session.centerHeader,
       );
-      await _load();
-    } on Object catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      final sure = await showDialog<bool>(
+        context: context,
+        builder: (context) =>
+            CancelSessionDialog(booking: booking, preview: preview),
+      );
+      if (sure != true) return;
+      await _send(booking);
+    } on AuthException catch (err) {
+      _say(
+        err.status == 409
+            ? 'This session changed. Here is the latest.'
+            : 'Not cancelled. Try again.',
+      );
+    } on Object {
+      _say('Not cancelled. Check the connection and try again.');
+    } finally {
+      _cancelling = false;
     }
+    if (mounted) await _load();
+  }
+
+  Future<void> _send(WeekBooking booking) {
+    final token = widget.session.accessToken ?? '';
+    final starts = DateTime.tryParse(booking.startsAt);
+    if (booking.seriesId.isNotEmpty && starts != null) {
+      return widget.session.api.skipOccurrence(
+        accessToken: token,
+        seriesId: booking.seriesId,
+        occurrenceOn: localDate(starts),
+        centerId: widget.session.centerHeader,
+      );
+    }
+    return widget.session.api.decideBooking(
+      accessToken: token,
+      id: booking.id,
+      action: 'cancel',
+      centerId: widget.session.centerHeader,
+    );
+  }
+
+  void _say(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -132,7 +173,7 @@ class _ClientWeekScreenState extends State<ClientWeekScreen> {
               bookings: _bookings,
               onRequest: _request,
               onRepeat: _repeat,
-              onSkip: _skip,
+              onCancel: _cancel,
             ),
           ),
         ],
