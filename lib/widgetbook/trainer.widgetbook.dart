@@ -97,6 +97,13 @@ final List<SamplePage> trainerPages = [
     ),
   ),
   (
+    'Move request, asked late',
+    () => TrainerSessionPage(
+      desk: sampleDesk('trainer'),
+      booking: sampleBooking('now', day: 23, hour: 18, more: sampleLateMove),
+    ),
+  ),
+  (
     'Session, upcoming',
     () => TrainerSessionPage(desk: sampleDesk('trainer'), booking: _friday),
   ),

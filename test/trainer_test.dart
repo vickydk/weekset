@@ -427,6 +427,30 @@ void main() {
     expect(find.text('Add client'), findsNothing);
   });
 
+  testWidgets('a move that was asked late says so to the trainer', (
+    tester,
+  ) async {
+    const late = 'Asked after your cancel limit. Moving it does not use a session.';
+    final desk = sampleDesk('trainer');
+    await openPage(
+      tester,
+      TrainerSessionPage(
+        desk: desk,
+        booking: sampleBooking('now', day: 23, hour: 18, more: sampleLateMove),
+      ),
+    );
+    expect(find.text(late), findsOneWidget);
+    expect(find.text('Confirm move'), findsOneWidget);
+    await openPage(
+      tester,
+      TrainerSessionPage(
+        desk: desk,
+        booking: sampleBooking('friday', day: 25, more: sampleMove),
+      ),
+    );
+    expect(find.text(late), findsNothing);
+  });
+
   testWidgets('a logged solo day changes only after a yes', (tester) async {
     final club = SampleClub(
       answers: {'GET /v1/solo-plans': soloJson(logged: true)},

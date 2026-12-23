@@ -137,6 +137,7 @@ class _TrainerSessionPageState extends State<TrainerSessionPage> with Acting {
             sub: dates.day(move.startsAt),
             trailing: const StatusChip(status: SessionStatus.requested),
           ),
+          if (!move.askedInTime) Text(l10n.askedLate, style: rowQuiet),
         ],
       );
     }

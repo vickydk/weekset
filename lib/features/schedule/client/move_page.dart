@@ -7,13 +7,12 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/page_frame.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/status_chip.dart';
-import '../booking_row.dart';
-import '../cancel_page.dart';
 import '../domain/booking.dart';
 import '../domain/hours.dart';
 import 'session_page.dart';
 
-/// Asks for another open hour. The old one stays until the trainer answers.
+/// Asks for another open hour. The old one stays until the trainer answers. It
+/// is allowed until the start, and a late request says what a no means.
 class MovePage extends StatelessWidget {
   const MovePage({required this.desk, required this.booking, super.key});
 
@@ -22,32 +21,7 @@ class MovePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final now = desk.now();
-    if (booking.status == SessionStatus.confirmed && booking.isLate(now)) {
-      return PageFrame(
-        eyebrow: '${context.dates.day(booking.startsAt)} ${booking.time}',
-        title: l10n.tooLateToMove,
-        lead: l10n.tooLateLead(booking.cutoffHours),
-        actions: [
-          PrimaryButton(
-            label: l10n.keepSession,
-            onPressed: () => Navigator.pop(context),
-          ),
-          TextLink(
-            label: l10n.cancelSession,
-            ends: true,
-            onPressed: () => Navigator.pushReplacement(
-              context,
-              MaterialPageRoute<bool>(
-                builder: (_) => CancelPage(desk: desk, booking: booking),
-              ),
-            ),
-          ),
-        ],
-        children: [BookingRow(booking: booking, title: booking.trainerName)],
-      );
-    }
     return Loader(
       load: () => loadHours(desk.api, now, now.add(const Duration(days: 14))),
       builder: (context, page, reload) => _PickMove(
@@ -110,13 +84,17 @@ class _PickMoveState extends State<_PickMove> with Acting {
     final booking = widget.booking;
     final picked = _picked;
     final confirmed = booking.status == SessionStatus.confirmed;
+    final late = booking.isLate(widget.desk.now());
+    final trainer = firstName(booking.trainerName);
     return PageFrame(
       eyebrow: '${dates.day(booking.startsAt)} ${booking.time}',
       title: l10n.pickAnotherHour,
       lead: widget.hours.isEmpty
           ? l10n.noHoursPublished
           : confirmed
-          ? l10n.moveLead(booking.time, firstName(booking.trainerName))
+          ? late
+                ? l10n.lateMoveLead(booking.cutoffHours, trainer)
+                : l10n.moveLead(booking.time, trainer)
           : l10n.moveRequestLead,
       error: error,
       actions: [

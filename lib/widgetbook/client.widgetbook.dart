@@ -121,6 +121,13 @@ final List<SamplePage> clientPages = [
     ),
   ),
   (
+    'Session, late move requested',
+    () => SessionPage(
+      desk: sampleDesk('client'),
+      booking: sampleBooking('now', day: 23, hour: 18, more: sampleLateMove),
+    ),
+  ),
+  (
     'Session, move declined',
     () => SessionPage(
       desk: sampleDesk('client'),
@@ -149,7 +156,7 @@ final List<SamplePage> clientPages = [
   ),
   ('Move', () => MovePage(desk: sampleDesk('client'), booking: _friday)),
   (
-    'Move, too late',
+    'Move, asked late',
     () => MovePage(
       desk: sampleDesk('client'),
       booking: sampleBooking('now', day: 23, hour: 18),
@@ -158,6 +165,13 @@ final List<SamplePage> clientPages = [
   (
     'Cancel, does not count',
     () => CancelPage(desk: sampleDesk('client'), booking: _friday),
+  ),
+  (
+    'Cancel while a move waits',
+    () => CancelPage(
+      desk: sampleDesk('client'),
+      booking: sampleBooking('friday', day: 25, more: sampleMove),
+    ),
   ),
   (
     'Cancel, counts',

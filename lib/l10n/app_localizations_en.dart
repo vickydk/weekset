@@ -128,6 +128,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get askedFor => 'Asked for';
 
   @override
+  String get askedLate =>
+      'Asked after your cancel limit. Moving it does not use a session.';
+
+  @override
   String asksFor(String hour) {
     return 'You asked for $hour';
   }
@@ -204,6 +208,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancelAndUse => 'Cancel and use 1 session';
+
+  @override
+  String cancelFreeWaiting(String name) {
+    return 'You asked to move in time, so cancelling is free until $name answers.';
+  }
 
   @override
   String get cancelInvite => 'Cancel this invite';
@@ -577,9 +586,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errMoveClosed => 'The time to answer has passed.';
-
-  @override
-  String get errMoveLate => 'It is too late to move this session.';
 
   @override
   String get errMoveWaiting => 'A move already waits for an answer.';
@@ -974,6 +980,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lateFreeLead =>
       'It starts soon, but a late cancel uses no session here.';
+
+  @override
+  String lateMoveLead(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$name asks for $n hours',
+      one: '$name asks for 1 hour',
+    );
+    return 'This is late: $_temp0. You can still ask, and moving uses no session. After a no, cancelling counts as late.';
+  }
 
   @override
   String get less => 'Less';
@@ -2168,20 +2185,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todaysSolo => 'Today\'s solo plan';
-
-  @override
-  String tooLateLead(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: 'It starts in less than $n hours. You can still come, or cancel.',
-      one: 'It starts in less than 1 hour. You can still come, or cancel.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get tooLateToMove => 'Too late to move';
 
   @override
   String get trainAlone => 'Train on your own';

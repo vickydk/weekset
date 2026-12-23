@@ -290,6 +290,12 @@ abstract class AppLocalizations {
   /// **'Asked for'**
   String get askedFor;
 
+  /// No description provided for @askedLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked after your cancel limit. Moving it does not use a session.'**
+  String get askedLate;
+
   /// No description provided for @asksFor.
   ///
   /// In en, this message translates to:
@@ -421,6 +427,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel and use 1 session'**
   String get cancelAndUse;
+
+  /// No description provided for @cancelFreeWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked to move in time, so cancelling is free until {name} answers.'**
+  String cancelFreeWaiting(String name);
 
   /// No description provided for @cancelInvite.
   ///
@@ -1052,12 +1064,6 @@ abstract class AppLocalizations {
   /// **'The time to answer has passed.'**
   String get errMoveClosed;
 
-  /// No description provided for @errMoveLate.
-  ///
-  /// In en, this message translates to:
-  /// **'It is too late to move this session.'**
-  String get errMoveLate;
-
   /// No description provided for @errMoveWaiting.
   ///
   /// In en, this message translates to:
@@ -1639,6 +1645,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It starts soon, but a late cancel uses no session here.'**
   String get lateFreeLead;
+
+  /// No description provided for @lateMoveLead.
+  ///
+  /// In en, this message translates to:
+  /// **'This is late: {n, plural, =1{{name} asks for 1 hour} other{{name} asks for {n} hours}}. You can still ask, and moving uses no session. After a no, cancelling counts as late.'**
+  String lateMoveLead(int n, String name);
 
   /// No description provided for @less.
   ///
@@ -3547,18 +3559,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today\'s solo plan'**
   String get todaysSolo;
-
-  /// No description provided for @tooLateLead.
-  ///
-  /// In en, this message translates to:
-  /// **'{n, plural, =1{It starts in less than 1 hour. You can still come, or cancel.} other{It starts in less than {n} hours. You can still come, or cancel.}}'**
-  String tooLateLead(int n);
-
-  /// No description provided for @tooLateToMove.
-  ///
-  /// In en, this message translates to:
-  /// **'Too late to move'**
-  String get tooLateToMove;
 
   /// No description provided for @trainAlone.
   ///

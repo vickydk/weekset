@@ -25,7 +25,6 @@ String errorText(AppLocalizations l10n, Object error) {
     'not_waiting' || 'not_confirmed' || 'conflict' => l10n.errChanged,
     'cannot_cancel' => l10n.errCannotCancel,
     'cannot_move' => l10n.errCannotMove,
-    'move_late' => l10n.errMoveLate,
     'move_waiting' => l10n.errMoveWaiting,
     'move_closed' => l10n.errMoveClosed,
     'session_started' => l10n.errSessionStarted,

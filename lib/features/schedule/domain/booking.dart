@@ -8,11 +8,15 @@ class PendingMove {
     required this.startsAt,
     required this.endsAt,
     required this.expiresAt,
+    this.askedInTime = true,
   });
 
   final DateTime startsAt;
   final DateTime endsAt;
   final DateTime expiresAt;
+
+  /// Asked before the cancel limit. Then a cancel is free until the answer.
+  final bool askedInTime;
 }
 
 /// One session, in the phone's time.
@@ -67,7 +71,7 @@ class Booking {
   bool get isOpen =>
       status == SessionStatus.requested || status == SessionStatus.confirmed;
 
-  /// The last moment to cancel or move for free.
+  /// The last moment to cancel for free.
   DateTime get deadline => startsAt.subtract(Duration(hours: cutoffHours));
 
   bool isLate(DateTime now) => !now.isBefore(deadline);
@@ -95,6 +99,7 @@ class Booking {
               startsAt: instant(move['starts_at']),
               endsAt: instant(move['ends_at']),
               expiresAt: instant(move['expires_at']),
+              askedInTime: move['asked_in_time'] as bool? ?? true,
             )
           : null,
       cover: json['cover'] as bool? ?? false,

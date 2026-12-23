@@ -23,7 +23,10 @@ agree, the API won.
 - A client reads the trainer's cancel rule above the balance, not only when they cancel.
 - The rule can be "until the session starts". Then no cancel is late.
 - A trainer can cancel a session that has started, for an hour that did not happen. It uses no session.
-- When a client asks to move a session, the old hour stays booked until the trainer answers.
+- When a client asks to move a session, the old hour stays booked until the trainer answers. The new hour is held too. One request at a time.
+- A client can ask to move until the session starts, also after the cancel limit. The trainer decides, and moving uses no session.
+- A client who asked before the cancel limit can cancel for free until the trainer answers. After a no, the normal rule counts.
+- A move request ends when the old session or the new hour starts, whichever is first. The old session then stays.
 - A trainer cannot set, skip or move a client's date for them. The API has no way to do it yet.
 
 ## Session log and solo day

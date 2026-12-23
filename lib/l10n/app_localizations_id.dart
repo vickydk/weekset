@@ -127,6 +127,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get askedFor => 'Diminta';
 
   @override
+  String get askedLate =>
+      'Diminta setelah batas pembatalanmu. Memindahkannya tidak memakai sesi.';
+
+  @override
   String asksFor(String hour) {
     return 'Kamu meminta pukul $hour';
   }
@@ -203,6 +207,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get cancelAndUse => 'Batalkan dan pakai 1 sesi';
+
+  @override
+  String cancelFreeWaiting(String name) {
+    return 'Kamu meminta pindah tepat waktu, jadi batal tetap gratis sampai $name menjawab.';
+  }
 
   @override
   String get cancelInvite => 'Batalkan undangan ini';
@@ -576,9 +585,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get errMoveClosed => 'Waktu untuk menjawab sudah lewat.';
-
-  @override
-  String get errMoveLate => 'Sudah terlambat untuk memindah sesi ini.';
 
   @override
   String get errMoveWaiting => 'Permintaan pindah masih menunggu jawaban.';
@@ -967,6 +973,16 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get lateFreeLead =>
       'Sesi segera dimulai, tetapi batal terlambat tidak memakai sesi di sini.';
+
+  @override
+  String lateMoveLead(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$name meminta $n jam sebelumnya',
+    );
+    return 'Ini terlambat: $_temp0. Kamu tetap bisa meminta, dan pindah tidak memakai sesi. Jika ditolak, membatalkan dihitung terlambat.';
+  }
 
   @override
   String get less => 'Kurangi';
@@ -2140,20 +2156,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get todaysSolo => 'Latihan mandiri hari ini';
-
-  @override
-  String tooLateLead(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other:
-          'Sesi mulai kurang dari $n jam lagi. Kamu tetap bisa datang, atau membatalkan.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get tooLateToMove => 'Terlambat untuk pindah';
 
   @override
   String get trainAlone => 'Berlatih sendiri';

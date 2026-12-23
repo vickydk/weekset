@@ -50,7 +50,11 @@ class _SessionPageState extends State<SessionPage> with Acting {
     if (widget.answer != ReminderAnswer.open) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        widget.answer == ReminderAnswer.coming ? _coming() : _move();
+        if (widget.answer == ReminderAnswer.coming) {
+          _coming();
+        } else if (!_booking.hasStarted(widget.desk.now())) {
+          _move();
+        }
       });
     }
   }
@@ -152,6 +156,7 @@ class _SessionPageState extends State<SessionPage> with Acting {
             onPressed: () => Navigator.pop(context),
           ),
           TextLink(label: l10n.dropRequest, onPressed: busy ? null : _drop),
+          cancel,
         ],
         children: [
           RecordRow(
@@ -161,6 +166,8 @@ class _SessionPageState extends State<SessionPage> with Acting {
             trailing: const StatusChip(status: SessionStatus.requested),
           ),
           row,
+          if (move.askedInTime)
+            Text(l10n.cancelFreeWaiting(name), style: rowQuiet),
         ],
       );
     }

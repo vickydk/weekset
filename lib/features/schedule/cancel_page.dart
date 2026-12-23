@@ -148,7 +148,9 @@ class _CancelViewState extends State<CancelView> with Acting {
         ? (l10n.willCount, l10n.willCountLead(preview.cutoffHours))
         : (
             l10n.willNotCount,
-            preview.late
+            booking.move?.askedInTime ?? false
+                ? l10n.cancelFreeWaiting(firstName(other))
+                : preview.late
                 ? l10n.lateFreeLead
                 : l10n.willNotCountLead(preview.cutoffHours),
           );

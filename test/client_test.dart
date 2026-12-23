@@ -249,15 +249,58 @@ void main() {
     expect(club.writes, ['POST /v1/bookings/friday/move']);
   });
 
-  testWidgets('it is too late to move close to the start', (tester) async {
+  testWidgets('a late move can be asked, and says what a no means', (
+    tester,
+  ) async {
+    final club = SampleClub();
     await openPage(
       tester,
       MovePage(
-        desk: sampleDesk('client'),
+        desk: sampleDesk('client', club: club),
         booking: sampleBooking('now', day: 23, hour: 18),
       ),
     );
-    expect(find.text('Too late to move'), findsOneWidget);
+    expect(
+      find.text(
+        'This is late: Alex asks for 12 hours. You can still ask, and moving '
+        'uses no session. After a no, cancelling counts as late.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tapText('Sat 26 Dec');
+    await tester.tapText('Ask for 08:00');
+    expect(club.writes, ['POST /v1/bookings/now/move']);
+  });
+
+  testWidgets('cancelling is free while a move that was in time waits', (
+    tester,
+  ) async {
+    const free =
+        'You asked to move in time, so cancelling is free until Alex answers.';
+    final club = SampleClub();
+    await openPage(
+      tester,
+      SessionPage(
+        desk: sampleDesk('client', club: club),
+        booking: sampleBooking('friday', day: 25, more: sampleMove),
+      ),
+    );
+    expect(find.text(free), findsOneWidget);
+    await tester.tapText('Cancel session');
+    expect(find.text(free), findsOneWidget);
+    await tester.tapText('Cancel session');
+    expect(club.writes, ['POST /v1/bookings/friday/cancel']);
+  });
+
+  testWidgets('a late move does not promise a free cancel', (tester) async {
+    await openPage(
+      tester,
+      SessionPage(
+        desk: sampleDesk('client'),
+        booking: sampleBooking('now', day: 23, hour: 18, more: sampleLateMove),
+      ),
+    );
+    expect(find.textContaining('cancelling is free'), findsNothing);
     expect(find.text('Cancel session'), findsOneWidget);
   });
 

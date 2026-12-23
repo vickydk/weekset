@@ -113,7 +113,18 @@ final sampleMove = {
   'pending_move': {
     'starts_at': _at(25, 18),
     'ends_at': _at(25, 19),
-    'expires_at': _at(24, 19),
+    'expires_at': _at(25, 7),
+    'asked_in_time': true,
+  },
+};
+
+/// Asked after the cancel limit, for the session of today at 18:00.
+final sampleLateMove = {
+  'pending_move': {
+    'starts_at': _at(25, 18),
+    'ends_at': _at(25, 19),
+    'expires_at': _at(23, 18),
+    'asked_in_time': false,
   },
 };
 
