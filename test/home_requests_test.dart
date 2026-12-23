@@ -79,10 +79,45 @@ void main() {
     );
     expect(find.text('2 dates, Fri 25 Dec to Fri 1 Jan'), findsOneWidget);
     expect(find.text('Requested'), findsOneWidget);
+    final heading = tester.getTopLeft(find.text('Waiting for your answer')).dy;
+    expect(tester.getTopLeft(find.text('Sam')).dy, lessThan(heading));
+    expect(tester.getTopLeft(find.text('Maya')).dy, greaterThan(heading));
     expect(find.text('Nia'), findsNothing);
     expect(find.text('Write the log'), findsOneWidget);
     expect(find.text('Edit the log'), findsOneWidget);
     await tester.tap(find.text('Confirm all'));
     expect(decided, ['confirm week']);
+  });
+
+  testWidgets('a request for another day does not fill today', (tester) async {
+    final card = HomeCard.fromJson({
+      'question': 'Who needs me today?',
+      'empty_title': 'No one booked.',
+      'requests': [
+        {
+          'id': 'b1',
+          'client_name': 'Maya',
+          'dates': [
+            {'day': '2026-12-28', 'time': '07:00'},
+          ],
+        },
+      ],
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark(),
+        home: Scaffold(
+          body: HomeDashboard(
+            card: card,
+            onPrimary: () {},
+            onDecide: (_, _) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('No one booked.'), findsOneWidget);
+    expect(find.text('Waiting for your answer'), findsOneWidget);
+    expect(find.text('Mon 28 Dec'), findsOneWidget);
+    expect(find.text('Confirm'), findsOneWidget);
   });
 }

@@ -259,9 +259,7 @@ class HomeDashboard extends StatelessWidget {
                 style: const TextStyle(color: AppColors.paper, fontSize: 16),
               ),
             ),
-        for (final request in requests)
-          _RequestRow(request: request, onDecide: onDecide),
-        if (sessions.isEmpty && requests.isEmpty && card.emptyTitle.isNotEmpty)
+        if (sessions.isEmpty && card.emptyTitle.isNotEmpty)
           EmptyState(title: card.emptyTitle, message: card.emptyMessage),
         for (final session in sessions)
           Padding(
@@ -303,6 +301,21 @@ class HomeDashboard extends StatelessWidget {
               ],
             ),
           ),
+        // Requests can be for any day ahead, so they are not part of today.
+        if (requests.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          const Text(
+            'Waiting for your answer',
+            style: TextStyle(
+              color: AppColors.paper,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (final request in requests)
+            _RequestRow(request: request, onDecide: onDecide),
+        ],
         const SizedBox(height: 16),
         PrimaryButton(label: card.primaryAction, onPressed: onPrimary),
       ],
@@ -324,6 +337,10 @@ class _RequestRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(
+            request.when,
+            style: const TextStyle(color: AppColors.paper, fontSize: 16),
+          ),
           Row(
             children: [
               Text(
@@ -343,10 +360,6 @@ class _RequestRow extends StatelessWidget {
               ),
               const StatusChip(status: SessionStatus.requested),
             ],
-          ),
-          Text(
-            request.when,
-            style: const TextStyle(color: AppColors.muted, fontSize: 14),
           ),
           if (onDecide != null)
             Wrap(

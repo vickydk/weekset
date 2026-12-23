@@ -115,6 +115,16 @@ Widget _shell(
           emptyTitle: '',
           emptyMessage: '',
           primaryAction: HomeCard.emptyFor(role).primaryAction,
+          requests: role == 'trainer'
+              ? const [
+                  HomeRequest(
+                    id: 'request',
+                    title: 'Sam Ortiz',
+                    time: '08:00',
+                    days: ['Mon 28 Dec'],
+                  ),
+                ]
+              : null,
           sessions: const [
             HomeSession(
               time: '07:00',
