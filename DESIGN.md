@@ -10,11 +10,6 @@ colors:
   signal-lime: "#C6F135"
   warning-clay: "#E7A48A"
 typography:
-  display:
-    fontFamily: "system-ui (SF Pro on iOS, Roboto on Android)"
-    fontSize: "32px"
-    fontWeight: 600
-    lineHeight: 1.15
   headline-medium:
     fontFamily: "system-ui (SF Pro on iOS, Roboto on Android)"
     fontSize: "28px"
@@ -50,14 +45,15 @@ typography:
     fontFamily: "system-ui (SF Pro on iOS, Roboto on Android)"
     fontSize: "13px"
     fontWeight: 600
-    letterSpacing: "1.4px"
+    letterSpacing: "0.4px"
   tab-label:
     fontFamily: "system-ui (SF Pro on iOS, Roboto on Android)"
-    fontSize: "11px"
+    fontSize: "13px"
     fontWeight: 600
 rounded:
   radius: "12px"
   chip: "20px"
+  choice: "24px"
 spacing:
   gap-xs: "4px"
   gap-sm: "8px"
@@ -77,9 +73,10 @@ components:
     backgroundColor: "{colors.chalk-line}"
     textColor: "{colors.worn-muted}"
   button-secondary:
-    backgroundColor: "transparent"
+    backgroundColor: "{colors.bench-card}"
     textColor: "{colors.chalk-paper}"
     typography: "{typography.title-medium}"
+    rounded: "{rounded.radius}"
     height: "{spacing.action-height}"
     width: "100%"
   input:
@@ -98,18 +95,28 @@ components:
     typography: "{typography.label-small}"
     rounded: "{rounded.chip}"
     padding: "6px 10px"
+  status-chip-confirmed:
+    backgroundColor: "{colors.signal-lime}"
+    textColor: "{colors.floor-charcoal}"
+  choice-pill:
+    backgroundColor: "{colors.bench-card}"
+    textColor: "{colors.chalk-paper}"
+    rounded: "{rounded.choice}"
+  choice-pill-selected:
+    backgroundColor: "{colors.signal-lime}"
+    textColor: "{colors.floor-charcoal}"
   tab-bar:
     backgroundColor: "{colors.floor-charcoal}"
     textColor: "{colors.worn-muted}"
     typography: "{typography.tab-label}"
-    height: "64px"
+    padding: "14px 0"
   tab-bar-selected:
-    textColor: "{colors.signal-lime}"
+    textColor: "{colors.chalk-paper}"
   option-row:
     backgroundColor: "{colors.bench-card}"
     textColor: "{colors.chalk-paper}"
     rounded: "{rounded.radius}"
-    padding: "12px 16px"
+    padding: "16px"
 ---
 
 # Design System: Weekset
@@ -121,9 +128,9 @@ components:
 Weekset looks like a coach's notebook left open on a dark gym floor. Each
 page is one hour. The time is the headline, written large in chalk. Under it,
 in a quieter hand, are who it's with and what happened. Everything else stays
-out of the way. The PT writes this log between sets, often holding the phone
-in one hand, so the system is built for reading at a glance and acting with
-the thumb: a few sizes, one accent, and wide, honest touch targets.
+out of the way. The trainer writes this log between sets, often holding the
+phone in one hand, so the system is built for reading at a glance and acting
+with the thumb: a few sizes, one accent, and wide, honest touch targets.
 
 The log is a record, not a storefront. Nothing in the system sells: no
 class-catalog grids, studio photo cards, price chips, or star ratings. A row
@@ -141,7 +148,7 @@ tone and a hairline edge, not by shadow.
 - Flat surfaces separated by tone and a 1px chalk line; no shadows.
 - One 12px corner radius across cards, fields, buttons, and rows.
 - System type (SF Pro / Roboto) at a small, fixed set of sizes.
-- Status is always a word plus an icon, never color alone.
+- Session status is always a word plus an icon, never color alone.
 
 ## Colors
 
@@ -149,32 +156,35 @@ A single dark room: three charcoal tones for depth, two chalk tones for type,
 and two signal colors that each mean one thing.
 
 ### Primary
-- **Signal Lime** (#C6F135): The one accent. Primary button fill, focused
-  field border, cursor, the selected tab, the Confirmed status, the word
-  "Current" in a switcher, and the lit bar in the week mark. Text on lime is
-  always Floor Charcoal.
+- **Signal Lime** (#C6F135): The one accent. As a fill: the primary button,
+  the Confirmed chip, and the selected day or choice. As a small mark: the
+  eyebrow, the dot under the open tab, text links, a short word such as
+  "Selected" or "New", the focused field border, the cursor, and the lit bar
+  in the week mark. Text on lime is always Floor Charcoal.
 
 ### Secondary
-- **Warning Clay** (#E7A48A): Error and refusal only: field error borders,
-  the theme's `error` role, and the Declined status. Never decorative.
+- **Warning Clay** (#E7A48A): Something went wrong, was refused, or ends:
+  errors, the Declined, Late cancel and No-show statuses, "Paused" and "Not
+  saved", and a link that removes or ends something. Never decorative.
 
 ### Neutral
-- **Floor Charcoal** (#121417): Scaffold background, tab bar, text on lime,
+- **Floor Charcoal** (#121417): Page background, tab bar, text on lime,
   the week mark's tile.
 - **Bench Card** (#1C2128): Every raised surface: cards, inputs, chips,
-  option rows, empty states.
+  the second button, option rows, empty states.
 - **Chalk Line** (#2C323A): 1px borders on every card, field, and chip; the
   disabled button fill.
-- **Chalk Paper** (#F4F1EA): Primary text, headlines, the hour, secondary
-  button labels, the Completed status.
+- **Chalk Paper** (#F4F1EA): Primary text, headlines, the hour, second
+  button labels, the open tab, the Completed status.
 - **Worn Muted** (#A39E93): Supporting text, field labels and hints,
-  unselected tabs, eyebrows, the Requested and Cancelled statuses.
+  unselected tabs, section labels, the Requested and Cancelled statuses.
 
 ### Named Rules
 
-**The One Lit Bar Rule.** A screen has one lime focal point, the way the week
-mark has one lit bar. If two lime elements fight for attention, one of them is
-wrong.
+**The One Lit Bar Rule.** A screen has one lime action, the way the week mark
+has one lit bar. The second action is a card, never lime. Other lime stays
+small or marks a state. If two lime elements fight for attention, one of them
+is wrong.
 
 **The Warm Chalk Rule.** Type is Chalk Paper, never pure white. Muted type is
 the warm Worn Muted, never a cool gray.
@@ -189,12 +199,11 @@ Every emphasized role uses weight 600; body text uses the regular weight.
 There is no bold (700) and no light weight in the system.
 
 ### Hierarchy
-- **Display** (600, 32px, 1.15): The welcome headline and the bare app name.
-  Once per screen at most.
 - **Headline Medium** (600, 28px, 1.2): Screen titles ("Log in", "Account
   ready") and, most importantly, **the hour** on every schedule row, timetable
   row, and home session.
-- **Title Large** (600, 20px): The center name in the context header.
+- **Title Large** (600, 20px): A load or a change that leads a row, where
+  there is no hour.
 - **Title Card** (600, 18px): Empty-state titles.
 - **Title Medium** (600, 16px): Card primary lines, option titles, and all
   button labels.
@@ -202,11 +211,15 @@ There is no bold (700) and no light weight in the system.
   input text.
 - **Body Medium** (400, 14px, 1.4): Supporting lines, branch names, field
   labels. Worn Muted.
-- **Label Small** (600, 13px): Status chip labels, the "Current" marker,
-  footnotes.
-- **Eyebrow** (600, 13px, 1.2–1.4px tracking): The center name above a
-  welcome or paused headline. Worn Muted. The only tracked text.
-- **Tab Label** (600, 11px): Bottom tab labels. The floor; nothing smaller.
+- **Label Small** (600, 13px): Status chip labels, section labels, and the
+  short word at the end of a row.
+- **Eyebrow** (600, 13px, 0.4px tracking): The line above a page title, in
+  capitals: the center, or what the page belongs to. Signal Lime. The only
+  tracked text.
+- **Tab Label** (600, 13px): Bottom tab labels.
+
+Two sizes sit outside the scale: 15px in a choice pill, and 11px for the
+weekday in the day picker. 11px is the floor; nothing smaller.
 
 ### Named Rules
 
@@ -216,17 +229,16 @@ the row. The person, branch, or status sits under it or beside it, smaller.
 
 ## Layout
 
-- **Gutter:** 24px on both sides of every screen. Full-screen flows (welcome,
-  locked, suspended) push the content down with a 48–72px top inset and pin
-  their actions to the bottom with a spacer.
+- **Gutter:** 24px on both sides of every screen. Content starts at the top and
+  scrolls; the actions stay pinned at the bottom, in the thumb zone.
 - **Card padding:** 16px inside cards; 24px inside empty states.
-- **Rhythm:** 4px between a time and its subtitle, 8px between stacked rows
-  and between a label and its field, 12px between a headline and its lead
-  paragraph.
+- **Rhythm:** 8px between stacked rows, between a label and its field, and
+  between the eyebrow, the title and its lead paragraph. 12px between the hour
+  and the text beside it. 16px between the page header and the first row.
 - **Actions:** Full-width, 48px tall, stacked: the primary button above the
-  secondary.
-- **Navigation:** A 64px bottom tab bar on a Floor Charcoal surface, inside
-  the bottom safe area. Three role shells (client, trainer, center) share it.
+  second action.
+- **Navigation:** A bottom tab bar on a Floor Charcoal surface, inside the
+  bottom safe area. Three role shells (client, trainer, center) share it.
 - **Phones only:** No tablet or wide layout exists yet; everything is a
   single column.
 
@@ -247,21 +259,25 @@ one step of tone, never by a drop shadow or a glow.
 
 - **One radius (12px)** for cards, inputs, buttons, option rows, and empty
   states. Ink ripples clip to the same 12px.
-- **Pill (20px)** only for status chips.
+- **Pill** for status chips (20px), and for the day picker and choice pills
+  (24px).
 - **The week mark** is a rounded tile (22% of its size) holding seven
   rounded bars of different heights; the fourth bar is lime. It is the app
-  icon and the splash.
+  icon, and it shows while the app restores a session.
 - Borders are always 1px.
 
 ## Components
 
 ### Buttons
-Primary is a lime slab; secondary is just a word.
+Primary is a lime slab; the second action is a card; a smaller choice is a word.
 - **Primary:** Signal Lime fill, Floor Charcoal label (600, 16px), 12px
   radius, full width, 48px tall. Disabled turns Chalk Line with a Worn Muted
   label. One per screen.
-- **Secondary:** No fill or border, Chalk Paper label (600, 16px), full
-  width, 48px tall. For sign out, create account, and the way back.
+- **Second action:** Bench Card fill, 1px Chalk Line border, Chalk Paper label
+  (600, 16px), 12px radius, full width, 48px tall. Never lime.
+- **Text link:** No fill or border, a Signal Lime label (600, 16px), 48px
+  tall, aligned to the start. For a way back or a smaller choice. Warning Clay
+  when it ends something.
 
 ### Inputs
 A labeled card field.
@@ -274,46 +290,57 @@ A labeled card field.
 ### Cards (Session Card)
 One hour on the shared week.
 - Bench Card on a 1px Chalk Line, 12px radius, 16px padding, full-row ripple.
-- Left: the time (Title Medium in the compact card, Headline Medium on
-  schedule rows) over a Worn Muted subtitle. Right: a status chip.
+- Left: the hour (Headline Medium). Beside it: the person (Title Medium) over
+  a Worn Muted line. Right: a status chip.
+- With large text or on a narrow phone, the three sit under each other.
 
 ### Status Chips
-The status is a word and an icon, both in the status color, on a Bench Card
-pill with a Chalk Line edge (6px × 10px padding, 16px icon, 6px gap).
+The status is a word and an icon in one color, on a Bench Card pill with a
+Chalk Line edge (6px × 10px padding, 16px icon, 6px gap). Confirmed is the one
+filled chip.
 - Requested: schedule icon, Worn Muted.
-- Confirmed: check-circle outline, Signal Lime.
+- Confirmed: check-circle outline, Floor Charcoal on a Signal Lime fill.
+- Coming (the client said yes): check-circle outline, Signal Lime.
 - Declined: block, Warning Clay.
 - Cancelled: close, Worn Muted.
+- Late cancel: timer-off, Warning Clay.
+- No-show: person-off, Warning Clay.
 - Completed: task-alt, Chalk Paper.
+- Cover (another trainer has the session): swap, Worn Muted.
 
 ### Navigation (Tab Bar)
-Floor Charcoal, 64px, equal-width tabs, icon over an 11px label. The selected
-tab is lime in both icon and label; the others are Worn Muted. No indicator
-pill and no top border.
+Floor Charcoal with a 1px Chalk Line on top. Equal-width tabs, each a 13px
+label and no icon. The open tab has a Chalk Paper label with a 6px lime dot
+under it; the others are Worn Muted.
+
+### Day Picker and Choice Pills
+Bench Card pills, 24px radius, at least 48px wide and tall. The selected one is
+filled Signal Lime with Floor Charcoal text.
 
 ### Option Row (Switcher)
-A full-width Bench Card row (at least 56px tall, 12px × 16px padding, 8px
-apart) with a title, optional subtitle, and the word **Current** in lime on
-the selected row. Used for switching between centers and branches.
+A full-width Bench Card row (at least 56px tall, 16px padding, 8px apart) with
+a title and an optional subtitle. The selected row has a Signal Lime border and
+the word **Selected** in lime. Used for switching between centers and branches,
+and for settings.
 
 ### Empty State
 A quiet card: Bench Card, Chalk Line, 24px padding, a Title Card heading and
 a Worn Muted sentence saying what will appear and when.
 
-### Context Header
-The center name (Title Large) with the branch under it (Body Medium, Worn
-Muted) when the role belongs to a branch.
+### Page Header
+An eyebrow, the title (Headline Medium), and one Worn Muted sentence when it is
+needed. For a trainer or a manager the eyebrow names the center and the branch.
 
 ### Week Mark (signature)
 Seven days as seven bars on a charcoal tile, one of them lime. The app's only
-mark, used for the icon and the splash.
+mark, used for the icon and while the app restores a session.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** set the hour at 28px / 600 Chalk Paper on every row that represents
   a slot of time.
-- **Do** keep one Signal Lime (#C6F135) focal point per screen, with Floor
+- **Do** keep one Signal Lime (#C6F135) action per screen, with Floor
   Charcoal (#121417) text on it.
 - **Do** separate surfaces with Bench Card (#1C2128) and a 1px Chalk Line
   (#2C323A) border.
@@ -329,5 +356,6 @@ mark, used for the icon and the splash.
 - **Don't** use drop shadows, glows, or gradients to lift a surface.
 - **Don't** use pure white or cool gray type; use Chalk Paper (#F4F1EA) and
   Worn Muted (#A39E93).
-- **Don't** use Warning Clay (#E7A48A) for anything but errors and declines.
+- **Don't** use Warning Clay (#E7A48A) for anything but errors, refusals, and
+  what ends or was missed.
 - **Don't** set text below 11px or use weights other than 400 and 600.
