@@ -1202,14 +1202,6 @@
   },
   "requestSent": "Request sent",
   "requestSentLead": "Your trainer will confirm or decline. The hour stays open until it is confirmed.",
-  "requestsCount": "{n, plural, =1{1 request} other{{n} requests}}",
-  "@requestsCount": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "resetLead": "We will email you a link. It expires the same day.",
   "resetPassword": "Reset password",
   "resetSentLead": "If this email has an account, a link is on its way. It works once.",
@@ -1511,9 +1503,9 @@
   "talkAboutNext": "Talk about the next sessions when it suits you both.",
   "tapInvite": "A link is shown only once. To share again, tap an invite, cancel it and make a new one.",
   "tapSetToType": "Tap a set to type the load and the reps.",
-  "tapToClose": "Tap to close this date",
   "tapToRequest": "Tap to request",
-  "templateKept": "Your weekly hours stay",
+  "openAgain": "Open again",
+  "waitingForYou": "Waiting for your answer",
   "thisPhone": "This phone",
   "thisUsedNone": "This used no session.",
   "thisUsedOne": "This used 1 session.",

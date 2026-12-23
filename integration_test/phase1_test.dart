@@ -225,7 +225,7 @@ void main() {
       'PT sees the finished hour',
       await appears(find.text('Completed')) || seen('Write the log'),
     );
-    await openTab('Availability');
+    await openTab('Hours');
     check('PT week shows open hours', await appears(find.text('Open')));
     check('PT week shows the closed hour', await reveal('Closed'));
     await openTab('Clients');

@@ -1676,16 +1676,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Trainer akan mengonfirmasi atau menolak. Jam tetap terbuka sampai dikonfirmasi.';
 
   @override
-  String requestsCount(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n permintaan',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get resetLead =>
       'Kami mengirim tautan lewat email. Tautan berakhir di hari yang sama.';
 
@@ -2073,13 +2063,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get tapSetToType => 'Ketuk set untuk menulis beban dan repetisi.';
 
   @override
-  String get tapToClose => 'Ketuk untuk menutup tanggal ini';
-
-  @override
   String get tapToRequest => 'Ketuk untuk meminta';
 
   @override
-  String get templateKept => 'Jam mingguanmu tetap';
+  String get openAgain => 'Buka lagi';
+
+  @override
+  String get waitingForYou => 'Menunggu jawabanmu';
 
   @override
   String get thisPhone => 'Ponsel ini';

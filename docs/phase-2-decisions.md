@@ -17,7 +17,9 @@ agree, the API won.
 
 - A client cannot ask for an hour that has already started.
 - Trainers pick a cancel limit of 2, 6, 12, 24 or 48 hours.
-- Saving weekly hours publishes them at once. A tap on one hour closes only that date.
+- Saving weekly hours publishes them at once. "Close" on one hour closes only that date.
+- Requests are listed under today's sessions, because they can be for any day.
+- A cancelled session leaves Today and the week. A client still sees one that the trainer cancelled.
 - When a client asks to move a session, the old hour stays booked until the trainer answers.
 - A trainer cannot set, skip or move a client's date for them. The API has no way to do it yet.
 

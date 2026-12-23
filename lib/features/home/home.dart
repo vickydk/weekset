@@ -134,7 +134,9 @@ class Home {
       soloFirst: solo['first'] as String? ?? '',
       soloFinished: solo['finished'] as bool? ?? false,
       sessions: [
-        for (final row in rowsOf(json, 'sessions')) HomeSession.fromJson(row),
+        for (final row in rowsOf(json, 'sessions'))
+          // A cancelled session is not part of the day.
+          if (row['status'] != 'cancelled') HomeSession.fromJson(row),
       ],
       requests: [
         for (final row in rowsOf(json, 'requests')) HomeRequest.fromJson(row),

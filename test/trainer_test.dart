@@ -8,6 +8,7 @@ import 'package:weekset/features/client/domain/invite_text.dart';
 import 'package:weekset/features/clients/add_client.dart';
 import 'package:weekset/features/clients/clients_tab.dart';
 import 'package:weekset/features/home/home.dart';
+import 'package:weekset/features/home/trainer_today.dart';
 import 'package:weekset/features/schedule/domain/hours.dart';
 import 'package:weekset/features/schedule/domain/log.dart';
 import 'package:weekset/features/schedule/trainer/hours_tab.dart';
@@ -60,6 +61,68 @@ void main() {
     expect(find.textContaining('8 dates'), findsOneWidget);
     await tester.tapText('Confirm all');
     expect(club.writes, ['POST /v1/booking-series/week/confirm']);
+  });
+
+  testWidgets('requests for other days stay apart from today', (tester) async {
+    final club = SampleClub(
+      answers: {
+        'GET /v1/home': {
+          'sessions': [
+            bookingJson('gone', day: 23, status: 'cancelled', client: 'Nia'),
+          ],
+          'requests': [
+            {
+              'id': 'b1',
+              'client_name': 'Maya Chen',
+              'dates': [
+                {'starts_at': bookingJson('b1', day: 28)['starts_at']},
+              ],
+            },
+          ],
+        },
+      },
+    );
+    await openPage(
+      tester,
+      tabPage(
+        TrainerToday(
+          desk: sampleDesk('trainer', club: club),
+          onHours: () {},
+        ),
+      ),
+    );
+    expect(find.text('Nia'), findsNothing);
+    expect(find.text('No one booked.'), findsOneWidget);
+    final heading = tester.getTopLeft(find.text('Waiting for your answer')).dy;
+    expect(tester.getTopLeft(find.text('Maya Chen')).dy, greaterThan(heading));
+    expect(find.text('Mon 28 Dec'), findsOneWidget);
+  });
+
+  testWidgets('Hours lists a session between the open hours', (tester) async {
+    final club = SampleClub(
+      answers: {
+        'GET /v1/bookings': {
+          'bookings': [
+            bookingJson('maya', day: 23, hour: 17),
+            bookingJson(
+              'gone',
+              day: 23,
+              hour: 16,
+              status: 'cancelled',
+              client: 'Nia',
+            ),
+          ],
+        },
+      },
+    );
+    await openPage(
+      tester,
+      tabPage(HoursTab(desk: sampleDesk('trainer', club: club))),
+    );
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Maya Chen'), greaterThan(top('10:00')));
+    expect(top('Maya Chen'), lessThan(top('18:00')));
+    expect(find.text('Nia'), findsNothing);
   });
 
   testWidgets('a no-show can be waived', (tester) async {
@@ -198,8 +261,10 @@ void main() {
     );
     expect(find.text('Closed this date'), findsOneWidget);
     await tester.tapText('18:00');
+    expect(club.writes, isEmpty, reason: 'only the button closes an hour');
+    await tester.tapText('Close');
     expect(club.writes, ['POST /v1/availability/exceptions']);
-    await tester.tapText('10:00');
+    await tester.tapText('Open again');
     expect(club.writes.last, 'DELETE /v1/availability/exceptions/c1');
   });
 

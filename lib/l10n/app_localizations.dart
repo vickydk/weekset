@@ -2828,12 +2828,6 @@ abstract class AppLocalizations {
   /// **'Your trainer will confirm or decline. The hour stays open until it is confirmed.'**
   String get requestSentLead;
 
-  /// No description provided for @requestsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{n, plural, =1{1 request} other{{n} requests}}'**
-  String requestsCount(int n);
-
   /// No description provided for @resetLead.
   ///
   /// In en, this message translates to:
@@ -3440,23 +3434,23 @@ abstract class AppLocalizations {
   /// **'Tap a set to type the load and the reps.'**
   String get tapSetToType;
 
-  /// No description provided for @tapToClose.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to close this date'**
-  String get tapToClose;
-
   /// No description provided for @tapToRequest.
   ///
   /// In en, this message translates to:
   /// **'Tap to request'**
   String get tapToRequest;
 
-  /// No description provided for @templateKept.
+  /// No description provided for @openAgain.
   ///
   /// In en, this message translates to:
-  /// **'Your weekly hours stay'**
-  String get templateKept;
+  /// **'Open again'**
+  String get openAgain;
+
+  /// No description provided for @waitingForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your answer'**
+  String get waitingForYou;
 
   /// No description provided for @thisPhone.
   ///

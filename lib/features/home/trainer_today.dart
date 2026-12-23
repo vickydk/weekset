@@ -96,9 +96,7 @@ class TrainerTodayView extends StatelessWidget {
       tab: true,
       eyebrow: desk.place,
       title: l10n.personsDay(firstName(desk.person.displayName)),
-      lead: home.requests.isNotEmpty
-          ? l10n.requestsCount(home.requests.length)
-          : empty
+      lead: sessions.isEmpty
           ? l10n.noOneBooked
           : l10n.sessionsToday(sessions.length),
       onRefresh: onRefresh,
@@ -110,7 +108,6 @@ class TrainerTodayView extends StatelessWidget {
           Text(l10n.publishHint, style: rowQuiet),
           const SizedBox(height: 16),
         ],
-        for (final request in home.requests) _request(context, request),
         for (final session in sessions)
           RecordRow(
             lead: hourOf(session.startsAt),
@@ -128,6 +125,12 @@ class TrainerTodayView extends StatelessWidget {
             trailing: homeChip(context, session),
             onTap: () => onSession(session),
           ),
+        // A request can be for any day ahead, so it is not part of today.
+        if (home.requests.isNotEmpty) ...[
+          SectionLabel(l10n.waitingForYou),
+          for (final request in home.requests) _request(context, request),
+          const SizedBox(height: 16),
+        ],
         LinkRow(title: l10n.thisWeek, sub: l10n.bookedSessions, onTap: onWeek),
         LinkRow(
           title: l10n.updates,

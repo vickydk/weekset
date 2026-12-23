@@ -99,19 +99,19 @@ class _HoursViewState extends State<HoursView> with Acting {
             RecordRow(
               lead: hour.time,
               title: dates.weekday(hour.startsAt),
-              sub: hour.isOpen ? l10n.tapToClose : l10n.templateKept,
+              sub: hour.isOpen ? l10n.open : l10n.closedThisDate,
               dim: !hour.isOpen,
-              trailing: RowNote(
-                hour.isOpen ? l10n.open : l10n.closedThisDate,
-                color: hour.isOpen ? AppColors.lime : AppColors.muted,
+              // A button, so a stray tap on the row closes nothing.
+              trailing: TextButton(
+                onPressed: busy
+                    ? null
+                    : () => act(
+                        () => hour.isOpen
+                            ? widget.onClose(hour)
+                            : widget.onReopen(hour),
+                      ),
+                child: Text(hour.isOpen ? l10n.close : l10n.openAgain),
               ),
-              onTap: busy
-                  ? null
-                  : () => act(
-                      () => hour.isOpen
-                          ? widget.onClose(hour)
-                          : widget.onReopen(hour),
-                    ),
             ),
           ),
       for (final booking in widget.bookings)

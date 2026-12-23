@@ -100,7 +100,12 @@ class _ClientWeekViewState extends State<ClientWeekView> {
     ];
     final over = [
       for (final booking in widget.bookings)
-        if (!booking.isOpen && sameDay(booking.startsAt, day)) booking,
+        // A session the client cancelled needs nothing more. One the trainer
+        // cancelled is news.
+        if (!booking.isOpen &&
+            (booking.status != SessionStatus.cancelled || booking.byTrainer) &&
+            sameDay(booking.startsAt, day))
+          booking,
     ];
     return PageFrame(
       tab: true,

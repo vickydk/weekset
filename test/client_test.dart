@@ -47,6 +47,37 @@ void main() {
     expect(find.text('Requested'), findsOneWidget);
   });
 
+  testWidgets('only a session the trainer cancelled stays in the week', (
+    tester,
+  ) async {
+    Map<String, Object?> gone(int hour, bool byTrainer) => bookingJson(
+      'gone$hour',
+      day: 23,
+      hour: hour,
+      status: 'cancelled',
+      more: {'cancelled_by_trainer': byTrainer},
+    );
+    await openPage(
+      tester,
+      tabPage(
+        ClientWeekPage(
+          desk: sampleDesk(
+            'client',
+            club: SampleClub(
+              answers: {
+                'GET /v1/bookings': {
+                  'bookings': [gone(15, false), gone(16, true)],
+                },
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('15:00'), findsNothing);
+    expect(find.text('16:00'), findsOneWidget);
+  });
+
   testWidgets('a fixed week shows every date that was left out', (
     tester,
   ) async {

@@ -1687,17 +1687,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your trainer will confirm or decline. The hour stays open until it is confirmed.';
 
   @override
-  String requestsCount(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n requests',
-      one: '1 request',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get resetLead => 'We will email you a link. It expires the same day.';
 
   @override
@@ -2101,13 +2090,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tapSetToType => 'Tap a set to type the load and the reps.';
 
   @override
-  String get tapToClose => 'Tap to close this date';
-
-  @override
   String get tapToRequest => 'Tap to request';
 
   @override
-  String get templateKept => 'Your weekly hours stay';
+  String get openAgain => 'Open again';
+
+  @override
+  String get waitingForYou => 'Waiting for your answer';
 
   @override
   String get thisPhone => 'This phone';

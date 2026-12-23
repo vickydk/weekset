@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/desk.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/page_frame.dart';
+import '../../../core/widgets/status_chip.dart';
 import '../booking_row.dart';
 import '../domain/booking.dart';
 import 'trainer_session.dart';
@@ -34,24 +35,35 @@ class _TrainerWeekPageState extends State<TrainerWeekPage> {
       key: ValueKey(_week),
       listen: widget.desk.changes,
       load: () => loadBookings(widget.desk.api, monday, end),
-      builder: (context, bookings, reload) => PageFrame(
-        eyebrow: _week == 0 ? l10n.thisWeek : context.dates.weekOf(monday),
-        title: l10n.bookedSessions,
-        lead: bookings.isEmpty ? l10n.noSessionsWeek : '',
-        onRefresh: reload,
-        actions: [WeekStepper(onStep: (step) => setState(() => _week += step))],
-        children: [
+      builder: (context, bookings, reload) {
+        // A cancelled or declined hour is open again.
+        final shown = [
           for (final booking in bookings)
-            BookingRow(
-              booking: booking,
-              title: booking.clientName,
-              onTap: () => open<void>(
-                context,
-                TrainerSessionPage(desk: widget.desk, booking: booking),
+            if (booking.status != SessionStatus.cancelled &&
+                booking.status != SessionStatus.declined)
+              booking,
+        ];
+        return PageFrame(
+          eyebrow: _week == 0 ? l10n.thisWeek : context.dates.weekOf(monday),
+          title: l10n.bookedSessions,
+          lead: shown.isEmpty ? l10n.noSessionsWeek : '',
+          onRefresh: reload,
+          actions: [
+            WeekStepper(onStep: (step) => setState(() => _week += step)),
+          ],
+          children: [
+            for (final booking in shown)
+              BookingRow(
+                booking: booking,
+                title: booking.clientName,
+                onTap: () => open<void>(
+                  context,
+                  TrainerSessionPage(desk: widget.desk, booking: booking),
+                ),
               ),
-            ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 }
