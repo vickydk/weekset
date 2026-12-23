@@ -23,6 +23,7 @@ String errorText(AppLocalizations l10n, Object error) {
     'hour_booked' => l10n.errHourBooked,
     'no_free_dates' => l10n.errNoFreeDates,
     'not_waiting' || 'not_confirmed' || 'conflict' => l10n.errChanged,
+    'account_not_waiting' => l10n.errAccountNotWaiting,
     'cannot_cancel' => l10n.errCannotCancel,
     'cannot_move' => l10n.errCannotMove,
     'move_waiting' => l10n.errMoveWaiting,

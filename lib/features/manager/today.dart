@@ -68,6 +68,7 @@ class StaffTodayView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final noManager = home.emptyCode == 'branch_without_manager';
+    final alone = home.branches.where((row) => !row.hasManager);
     final empty =
         home.sessions.isEmpty &&
         home.attention.isEmpty &&
@@ -77,7 +78,7 @@ class StaffTodayView extends StatelessWidget {
       eyebrow: place,
       title: 'Today',
       lead: noManager
-          ? 'Invite a manager for your branch.'
+          ? 'Invite a manager for ${alone.isEmpty ? 'your branch' : alone.first.name}.'
           : empty
           ? 'No one at this branch yet.'
           : center
@@ -87,7 +88,7 @@ class StaffTodayView extends StatelessWidget {
           : 'What is stuck at this branch.',
       onRefresh: onRefresh,
       actions: [
-        if (empty)
+        if (empty || noManager)
           PrimaryButton(
             label: center ? 'Invite a manager' : 'Invite',
             onPressed: onInvite,
@@ -113,6 +114,7 @@ class StaffTodayView extends StatelessWidget {
             title: row.name,
             sub: [
               row.sessions == 1 ? '1 session' : '${row.sessions} sessions',
+              if (!row.hasManager) 'no manager',
               if (row.waiting > 0)
                 row.waiting == 1 ? '1 request' : '${row.waiting} requests',
               if (row.withoutTrainer > 0)

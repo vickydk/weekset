@@ -1,333 +1,203 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:weekset/app.dart';
 
-const _password = 'weekset1';
+import 'club.dart';
+import 'hand.dart';
+
+// Runs the real app against a real, local API:
+//   flutter test integration_test -d <device> \
+//     --dart-define=API_URL=http://localhost:8080
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('phase 1 week on this device', (tester) async {
-    final failed = <String>[];
+  testWidgets('a session is asked for, confirmed, logged and read', (
+    tester,
+  ) async {
+    final club = Club.open();
+    await club.openCenter();
+    final downtown = await club.branchId('Downtown');
+    await club.join('Alex', 'trainer', downtown);
+    await club.join('Maya', 'client', downtown);
+    await club.assign('Maya', 'Alex');
+    final soon = minuteIn(const Duration(seconds: 75));
+    await club.openHours('Alex', [soon]);
 
-    Future<void> settle([int frames = 8]) async {
-      for (var i = 0; i < frames; i++) {
-        await tester.pump(const Duration(milliseconds: 200));
-      }
+    await tester.signIn(club, 'Maya');
+    await tester.choose('Schedule');
+    await tester.choose('Tap to request');
+    await tester.choose('Request this hour');
+    await tester.see('Back to this week');
+
+    await tester.signIn(club, 'Alex');
+    await tester.see('Waiting for your answer');
+    await tester.choose('Maya');
+    await tester.choose('Confirm');
+    await tester.see('1 session today');
+
+    // The log opens when the session starts.
+    final wait = soon.difference(DateTime.now()) + const Duration(seconds: 2);
+    if (!wait.isNegative) {
+      await tester.runAsync(() => Future<void>.delayed(wait));
     }
+    await tester.choose('Hours');
+    await tester.choose('Today');
+    await tester.choose('Maya');
+    await tester.see('Did Maya train?');
+    await tester.choose('Open session log');
+    await tester.choose('Add first exercise');
+    await tester.choose('Squat', part: true, first: true);
+    await tester.choose('Add to log');
+    await tester.write('Hinge slower on the way down', 'felt stronger');
+    await tester.choose('Finish session');
+    await tester.see('Completed');
 
-    Future<bool> appears(Finder finder, {int seconds = 20}) async {
-      final end = DateTime.now().add(Duration(seconds: seconds));
-      while (DateTime.now().isBefore(end)) {
-        await tester.pump(const Duration(milliseconds: 200));
-        if (finder.evaluate().isNotEmpty) return true;
-      }
-      return false;
+    await tester.signIn(club, 'Maya');
+    await tester.choose('History');
+    await tester.choose('Alex', part: true);
+    await tester.see('felt stronger');
+    expect(find.byType(TextField), findsNothing);
+
+    await club.register('Morgan', 'manager');
+    final invite = await club.call(
+      'POST',
+      '/v1/invites',
+      who: 'Ada',
+      body: {
+        'email': club.email('Morgan'),
+        'role': 'manager',
+        'branch_ids': [downtown],
+      },
+    );
+    await club.accept('Morgan', invite['code'] as String);
+    await tester.signIn(club, 'Morgan');
+    await tester.see('Who trains today');
+    await tester.choose('Schedule');
+    await tester.see('Maya');
+    expect(find.textContaining('felt stronger'), findsNothing);
+    await tester.choose('Today');
+    await tester.choose('See this week');
+    await tester.choose('Completed');
+    await tester.see('with Alex', part: true);
+    expect(find.textContaining('felt stronger'), findsNothing);
+
+    await tester.signIn(club, 'Ada');
+    await tester.see('How each branch is doing.');
+    await tester.see('1 session');
+    await tester.see('Alex · Maya');
+  });
+
+  testWidgets('a center and its manager run a branch', (tester) async {
+    final club = Club.open();
+    await club.openCenter();
+    await club.register('Morgan', 'manager');
+    final downtown = await club.branchId('Downtown');
+
+    // The center account.
+    await tester.signIn(club, 'Ada');
+    await tester.see('Invite a manager for Downtown.');
+    await tester.choose('Branches');
+    await tester.see('No manager on this branch');
+    await tester.choose('Add branch');
+    await tester.write('Riverside', 'Uptown');
+    await tester.choose('Save branch');
+    await tester.see('Uptown');
+    await tester.choose('Uptown');
+    await tester.write('Riverside', 'Hilltop');
+    await tester.choose('Save name');
+    await tester.see('Hilltop');
+
+    await tester.choose('People');
+    await tester.choose('Invite');
+    await tester.choose('Manager');
+    await tester.write('jon@harbor.club', club.email('Nobody'));
+    await tester.choose('Create code');
+    await tester.see('register first', part: true);
+    await tester.write('jon@harbor.club', club.email('Morgan'));
+    await tester.choose('Create code');
+    await tester.see('Code ready');
+    final code = tester
+        .widget<SelectableText>(find.byType(SelectableText))
+        .data!;
+    await club.accept('Morgan', code);
+    await tester.choose('Done');
+    await tester.see(club.email('Morgan'));
+
+    await tester.choose('Center');
+    await tester.choose('Edit center');
+    await tester.write('Harbor Club', 'Harbor Gym');
+    await tester.choose('Save');
+    await tester.see('Harbor Gym');
+
+    // Other people join meanwhile.
+    for (final (who, role) in [
+      ('Alex', 'trainer'),
+      ('Sam', 'trainer'),
+      ('Maya', 'client'),
+      ('Jordan', 'client'),
+    ]) {
+      await club.join(who, role, downtown);
     }
+    await club.assign('Jordan', 'Alex');
+    final tomorrow = minuteIn(const Duration(hours: 24, minutes: 10));
+    await club.openHours('Alex', [tomorrow]);
+    await club.openHours('Sam', [tomorrow]);
+    await club.book('Jordan', 'Alex', tomorrow);
 
-    void check(String name, bool ok) {
-      // ignore: avoid_print
-      print(ok ? 'PASS $name' : 'FAIL $name');
-      if (!ok) failed.add(name);
-    }
+    await tester.choose('Today');
+    await tester.signIn(club, 'Ada');
+    await tester.see('Invite a manager for Hilltop.');
+    await tester.see('1 has no trainer', part: true);
+    await tester.choose('People');
+    await tester.choose('Morgan');
+    await tester.choose('Branches');
+    await tester.choose('Hilltop');
+    await tester.choose('Save branches');
+    await tester.see('Hilltop', part: true);
 
-    bool signedOut() =>
-        find.text('Continue with email').evaluate().isNotEmpty ||
-        find.text('Log in').evaluate().isNotEmpty;
+    // The manager.
+    await tester.signIn(club, 'Morgan');
+    await tester.see('What is stuck at this branch.');
+    await tester.choose('Assign');
+    await tester.choose('Maya');
+    await tester.choose('Assign');
+    await tester.choose('Sam');
+    await tester.choose('Assign Sam');
+    await tester.see('Change trainer');
+    await tester.choose('Suspend');
+    await tester.choose('Pause membership');
+    await tester.choose('Restore');
+    await tester.see('Suspend');
+    await tester.back();
 
-    Future<void> reachSignedOut() async {
-      await tester.pumpWidget(const WeeksetApp());
-      for (var i = 0; i < 40; i++) {
-        await tester.pump(const Duration(milliseconds: 250));
-        if (signedOut()) return;
-        if (find.text('Sign out').evaluate().isNotEmpty) {
-          await tester.ensureVisible(find.text('Sign out').first);
-          await tester.tap(find.text('Sign out').first);
-          await tester.pump();
-          continue;
-        }
-        for (final tab in ['Profile', 'Center', 'Branch']) {
-          final finder = find.text(tab);
-          if (finder.evaluate().isNotEmpty) {
-            await tester.tap(finder.last);
-            await tester.pump(const Duration(milliseconds: 300));
-            break;
-          }
-        }
-      }
-    }
+    await tester.choose('Schedule');
+    await tester.choose('${tomorrow.day}');
+    await tester.choose('Jordan');
+    await tester.choose('Sam');
+    await tester.choose('Give to Sam');
+    await tester.see('Jordan, for Alex');
 
-    Future<void> login(String email) async {
-      await reachSignedOut();
-      if (find.text('Continue with email').evaluate().isNotEmpty) {
-        await tester.tap(find.text('Continue with email'));
-        await settle(3);
-      }
-      await tester.enterText(find.byType(TextField).at(0), email);
-      await tester.enterText(find.byType(TextField).at(1), _password);
-      await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
-      await tester.pump();
-    }
+    await tester.choose('People');
+    // The name also stands under each client of Alex.
+    await tester.choose('Alex', first: true);
+    await tester.choose('Remove');
+    await tester.see('Before Alex leaves');
+    await tester.choose('Jordan');
+    await tester.choose('Sam');
+    await tester.see('Every client has a decision.');
+    await tester.choose('Remove trainer');
+    await tester.see('Trainers and clients at this branch.');
+    await tester.gone('Alex');
+    await tester.see('2 clients');
 
-    Future<void> openTab(String label) async {
-      final tab = find.text(label);
-      expect(tab, findsWidgets);
-      await tester.tap(tab.last);
-      await settle(6);
-    }
-
-    bool seen(String text) =>
-        find.text(text, skipOffstage: false).evaluate().isNotEmpty;
-
-    Future<bool> reveal(String text, {bool contains = false}) async {
-      final finder = contains ? find.textContaining(text) : find.text(text);
-      for (var i = 0; i < 40; i++) {
-        if (finder.evaluate().isNotEmpty) return true;
-        final lists = find.byType(Scrollable);
-        if (lists.evaluate().isEmpty) return false;
-        await tester.drag(lists.last, const Offset(0, -600));
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      return finder.evaluate().isNotEmpty;
-    }
-
-    bool contains(String text) =>
-        find.textContaining(text).evaluate().isNotEmpty;
-
-    Future<void> signOut() async {
-      if (find.text('Sign out').evaluate().isEmpty) {
-        for (final tab in ['Profile', 'Center', 'Branch']) {
-          final finder = find.text(tab);
-          if (finder.evaluate().isNotEmpty) {
-            await tester.tap(finder.last);
-            await settle(4);
-            break;
-          }
-        }
-      }
-      final button = find.text('Sign out');
-      if (button.evaluate().isEmpty) return;
-      await tester.ensureVisible(button.first);
-      await tester.tap(button.first);
-      await tester.pump();
-    }
-
-    await login('maya.weekset.accept@gmail.com');
-    check(
-      'client lands on Home',
-      await appears(find.text('What do I do next?')),
-    );
-    check(
-      'client home shows the solo plan',
-      await appears(find.text('squat')) && seen('1 movements'),
-    );
-    check(
-      'client home shows the finished hour',
-      await appears(find.text('Completed')) && seen('07:00'),
-    );
-
-    await tester.pumpWidget(const WeeksetApp());
-    check(
-      'client session restores into the same shell',
-      await appears(find.text('What do I do next?')) && seen('squat'),
-    );
-
-    await openTab('Schedule');
-    check(
-      'client schedule shows an open hour',
-      await appears(find.text('Open')),
-    );
-    check(
-      'client schedule shows the skipped date and the following week',
-      await reveal('Cancelled') && await reveal('Requested'),
-    );
-    check(
-      'client can skip one date of the pattern',
-      await reveal('Skip', contains: true),
-    );
-
-    await openTab('History');
-    check(
-      'client history lists the finished hour',
-      await appears(find.byType(ListTile)),
-    );
-    if (find.byType(ListTile).evaluate().isNotEmpty) {
-      await tester.ensureVisible(find.byType(ListTile).first);
-      await tester.tap(find.byType(ListTile).first);
-      await settle(8);
-    }
-    check(
-      'client reads the note, sets, reps, and load',
-      await appears(find.text('felt stronger')) && seen('squat  5 × 42 kg'),
-    );
-    check(
-      'client history has no edit control',
-      find.text('Save log').evaluate().isEmpty &&
-          find.byType(TextField).evaluate().isEmpty,
-    );
-
-    await openTab('Profile');
-    check(
-      'client sees the confirmation notice',
-      await appears(find.text('Hour confirmed')),
-    );
-    if (seen('Hour confirmed')) {
-      await tester.ensureVisible(find.text('Hour confirmed').first);
-      await tester.tap(find.text('Hour confirmed').first);
-      await settle(8);
-    }
-    check(
-      'opening the notice lands on the schedule',
-      await appears(find.text('Open')) || seen('Repeat for 8 weeks'),
-    );
-
-    await openTab('Profile');
-    check('client can switch fitness center', seen('North'));
-    if (seen('North')) {
-      await tester.tap(find.text('North'));
-      await settle(8);
-      await openTab('Home');
-    }
-    check(
-      'the other center has a different week',
-      seen('No session today') && !seen('squat') && !seen('felt stronger'),
-    );
-
-    await openTab('Profile');
-    await signOut();
-    check('client can sign out', await appears(find.text('Log in')));
-
-    await login('nia.weekset.accept@gmail.com');
-    check(
-      'an uninvited person stays on the locked screen',
-      await appears(find.text('Account ready')),
-    );
-    await signOut();
-    await appears(find.text('Log in'));
-
-    await login('sam.weekset.accept@gmail.com');
-    check(
-      'suspended client opens the other center',
-      await appears(find.text('What do I do next?')),
-    );
-    await openTab('Profile');
-    check(
-      'the suspended center is not offered',
-      seen('North') && !seen('Harbor'),
-    );
-    await signOut();
-    await appears(find.text('Log in'));
-
-    await login('alex.weekset.accept@gmail.com');
-    check('PT lands on Today', await appears(find.text('Who needs me today?')));
-    check(
-      'PT sees the finished hour',
-      await appears(find.text('Completed')) || seen('Write the log'),
-    );
-    await openTab('Hours');
-    check('PT week shows open hours', await appears(find.text('Open')));
-    check('PT week shows the closed hour', await reveal('Closed'));
-    await openTab('Clients');
-    if (await appears(find.text('Movements'))) {
-      await tester.tap(find.text('Movements'));
-      await settle(4);
-    }
-    check('PT sees the movement library', await appears(find.text('squat')));
-    if (seen('squat')) {
-      await tester.tap(find.text('squat').first);
-      await settle(4);
-    }
-    check('the movement plays as a silent loop', seen('Silent loop'));
-    check(
-      'PT can assign that movement as a solo day',
-      find.textContaining('Assign solo day to').evaluate().isNotEmpty,
-    );
-    await tester.pageBack();
-    await settle(4);
-    await openTab('Profile');
-    await signOut();
-    await appears(find.text('Log in'));
-
-    await login('riley.weekset.accept@gmail.com');
-    check(
-      'second-branch PT lands on Today',
-      await appears(find.text('Who needs me today?')),
-    );
-    await openTab('Clients');
-    await settle(8);
-    check(
-      'second-branch PT does not see Downtown clients',
-      !seen('Maya Chen') && !seen('Sam Ortiz'),
-    );
-    await openTab('Profile');
-    await signOut();
-    await appears(find.text('Log in'));
-
-    await login('morgan.weekset.accept@gmail.com');
-    check(
-      'manager lands in the manager shell',
-      await appears(find.text('What is stuck at this branch?')),
-    );
-    await openTab('People');
-    check(
-      'manager sees the roster',
-      await appears(find.textContaining('Maya Chen')) && contains('Alex PT'),
-    );
-    await openTab('Schedule');
-    check(
-      'manager sees who trains downtown',
-      await appears(find.textContaining('Maya Chen')),
-    );
-    check(
-      'manager timetable has no note or load',
-      !contains('felt stronger') && !contains('42 kg'),
-    );
-    await openTab('Branch');
-    check('manager can switch branch', seen('Uptown'));
-    if (seen('Uptown')) {
-      await tester.tap(find.text('Uptown'));
-      await settle(4);
-    }
-    await openTab('Schedule');
-    check(
-      'the second branch has a different timetable',
-      await appears(find.text('No one is booked')),
-    );
-    await openTab('Branch');
-    await signOut();
-    check('manager can sign out', await appears(find.text('Log in')));
-
-    await login('ada.weekset.accept@gmail.com');
-    check(
-      'fitness center lands in the center shell',
-      await appears(find.text('Which branch needs an owner?')),
-    );
-    await openTab('People');
-    check(
-      'center people shows managers, PTs, and clients',
-      await appears(find.text('Managers')) &&
-          seen('PTs') &&
-          seen('Clients') &&
-          seen('Maya Chen'),
-    );
-    check(
-      'center people has no workout fields',
-      !contains('felt stronger') && !contains('42 kg'),
-    );
-    await openTab('Today');
-    check(
-      'center schedule shows who trains when',
-      contains('Maya Chen') || seen('Completed'),
-    );
-    check(
-      'center has no way to open the note',
-      !contains('felt stronger') && find.text('Save log').evaluate().isEmpty,
-    );
-    await openTab('Center');
-    await signOut();
-    check('center can sign out', await appears(find.text('Log in')));
-
-    expect(failed, isEmpty, reason: failed.join('\n'));
+    await tester.choose('Today');
+    await tester.choose('See this week');
+    await tester.see('No sessions ended this week.');
+    await tester.back();
+    await tester.choose('Branch');
+    await tester.choose('Hilltop');
+    await tester.choose('People');
+    await tester.gone('Maya');
   });
 }

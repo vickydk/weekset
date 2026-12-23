@@ -151,6 +151,7 @@
   "errCannotCancel": "Sesi ini tidak bisa dibatalkan lagi.",
   "errCannotMove": "Sesi ini tidak bisa dipindah. Pilih jam lain.",
   "errCannotWaive": "Sesi ini tidak dihitung, jadi tidak ada yang perlu dihapus.",
+  "errAccountNotWaiting": "Belum ada akun dengan email ini yang bisa bergabung dengan peran ini. Minta orangnya mendaftar dulu.",
   "errChanged": "Ini sudah berubah. Periksa lagi.",
   "errCheckFields": "Ada isian yang belum benar. Periksa lalu coba lagi.",
   "errChoiceMissing": "Masih ada klien yang perlu keputusan.",

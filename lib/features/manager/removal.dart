@@ -36,8 +36,8 @@ class RemovalCheck {
   final int covers;
 
   factory RemovalCheck.fromJson(Map<String, dynamic> json) => RemovalCheck(
-    sessions: json['sessions'] as int? ?? 0,
-    covers: json['covers'] as int? ?? 0,
+    sessions: rowsOf(json, 'sessions').length,
+    covers: rowsOf(json, 'covers').length,
     clients: [
       for (final row in rowsOf(json, 'clients'))
         LeavingClient(

@@ -555,6 +555,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This session does not count, so there is nothing to waive.';
 
   @override
+  String get errAccountNotWaiting =>
+      'No account with this email can join in this role. Ask the person to register first.';
+
+  @override
   String get errChanged => 'This changed meanwhile. Check it again.';
 
   @override
