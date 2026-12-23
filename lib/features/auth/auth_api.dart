@@ -126,6 +126,10 @@ class AuthException implements Exception {
 
   /// The HTTP status, when the API answered.
   final int? status;
+
+  /// Screens show this text.
+  @override
+  String toString() => message;
 }
 
 class PersonRow {

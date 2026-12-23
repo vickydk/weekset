@@ -3,6 +3,7 @@ import 'package:widgetbook/widgetbook.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/status_chip.dart';
+import 'add_hours_dialog.dart';
 import 'availability_week.dart';
 import 'client_week.dart';
 
@@ -16,6 +17,15 @@ WidgetbookFolder availabilityFolder() {
           WidgetbookUseCase(name: 'empty template', builder: _empty),
           WidgetbookUseCase(name: 'open week', builder: _open),
           WidgetbookUseCase(name: 'one hour closed', builder: _closed),
+        ],
+      ),
+      WidgetbookComponent(
+        name: 'AddHoursDialog',
+        useCases: [
+          WidgetbookUseCase(
+            name: 'default',
+            builder: (_) => _frame(const AddHoursDialog()),
+          ),
         ],
       ),
       WidgetbookComponent(

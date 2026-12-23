@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/app_text_field.dart';
-import '../../core/widgets/primary_button.dart';
 import '../auth/session_controller.dart';
+import 'add_hours_dialog.dart';
 import 'availability_week.dart';
 
 /// Loads the trainer's week and lets them add or close an hour.
@@ -57,98 +56,14 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
   }
 
   Future<void> _add() async {
-    var weekday = DateTime.monday;
-    final start = TextEditingController(text: '07:00');
-    final end = TextEditingController(text: '08:00');
-    final saved = await showDialog<bool>(
+    final existing = _page?.template ?? const <TemplateWindow>[];
+    final added = await showDialog<TemplateWindow>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: AppColors.card,
-          title: const Text(
-            'Add hours',
-            style: TextStyle(color: AppColors.paper),
-          ),
-          content: StatefulBuilder(
-            builder: (context, setLocal) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DropdownButton<int>(
-                    value: weekday,
-                    dropdownColor: AppColors.card,
-                    items: const [
-                      DropdownMenuItem(
-                        value: DateTime.monday,
-                        child: Text('Monday'),
-                      ),
-                      DropdownMenuItem(
-                        value: DateTime.tuesday,
-                        child: Text('Tuesday'),
-                      ),
-                      DropdownMenuItem(
-                        value: DateTime.wednesday,
-                        child: Text('Wednesday'),
-                      ),
-                      DropdownMenuItem(
-                        value: DateTime.thursday,
-                        child: Text('Thursday'),
-                      ),
-                      DropdownMenuItem(
-                        value: DateTime.friday,
-                        child: Text('Friday'),
-                      ),
-                      DropdownMenuItem(
-                        value: DateTime.saturday,
-                        child: Text('Saturday'),
-                      ),
-                      DropdownMenuItem(
-                        value: DateTime.sunday,
-                        child: Text('Sunday'),
-                      ),
-                    ],
-                    onChanged: (value) {
-                      if (value == null) return;
-                      setLocal(() => weekday = value);
-                    },
-                  ),
-                  AppTextField(
-                    label: 'Start',
-                    hint: '07:00',
-                    controller: start,
-                  ),
-                  const SizedBox(height: 12),
-                  AppTextField(label: 'End', hint: '08:00', controller: end),
-                ],
-              );
-            },
-          ),
-          actions: [
-            PrimaryButton(
-              label: 'Save hours',
-              onPressed: () => Navigator.pop(context, true),
-            ),
-          ],
-        );
-      },
+      builder: (context) => AddHoursDialog(existing: existing),
     );
-    if (saved != true) {
-      start.dispose();
-      end.dispose();
-      return;
-    }
     final token = widget.session.accessToken;
-    if (token == null) return;
-    final windows = [
-      ...?_page?.template,
-      TemplateWindow(
-        weekday: weekday % 7,
-        localStart: start.text,
-        localEnd: end.text,
-      ),
-    ];
-    start.dispose();
-    end.dispose();
+    if (added == null || token == null) return;
+    final windows = [...existing, added];
     try {
       await widget.session.api.replaceTemplate(
         accessToken: token,
