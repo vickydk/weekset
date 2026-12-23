@@ -462,7 +462,7 @@ List<_ShellTab> _tabs(String? role) {
   return switch (role) {
     'trainer' => const [
       _ShellTab('Today', Icons.today, AppRouter.trainerToday),
-      _ShellTab('Availability', Icons.schedule, AppRouter.trainerAvailability),
+      _ShellTab('Week', Icons.calendar_month, AppRouter.trainerAvailability),
       _ShellTab('Clients', Icons.people, AppRouter.trainerClients),
       _ShellTab('Profile', Icons.person, AppRouter.trainerProfile),
     ],

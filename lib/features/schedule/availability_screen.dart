@@ -4,8 +4,13 @@ import '../../core/theme/app_colors.dart';
 import '../auth/session_controller.dart';
 import 'add_hours_dialog.dart';
 import 'availability_week.dart';
+import 'client_week.dart';
 
-/// Loads the trainer's week and lets them add or close an hour.
+/// How far ahead the PT sees. A clock change can add an hour to 14 days, which
+/// is more than the API returns at once.
+const _days = 13;
+
+/// Loads the PT's booked sessions and hours, and lets them add or close one.
 class AvailabilityScreen extends StatefulWidget {
   const AvailabilityScreen({required this.session, super.key});
 
@@ -17,6 +22,7 @@ class AvailabilityScreen extends StatefulWidget {
 
 class _AvailabilityScreenState extends State<AvailabilityScreen> {
   AvailabilityPage? _page;
+  List<WeekBooking> _sessions = const [];
   String? _error;
   var _loading = true;
 
@@ -33,17 +39,27 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
       _loading = true;
       _error = null;
     });
-    final now = DateTime.now().toUtc();
+    final now = DateTime.now();
+    // From this morning, so a session that is over still shows today.
+    final morning = DateTime(now.year, now.month, now.day);
+    final end = DateTime(now.year, now.month, now.day + _days);
     try {
       final page = await widget.session.api.availability(
         accessToken: token,
         from: _rfc3339(now),
-        to: _rfc3339(now.add(const Duration(days: 7))),
+        to: _rfc3339(end),
+        centerId: widget.session.centerHeader,
+      );
+      final sessions = await widget.session.api.bookings(
+        accessToken: widget.session.accessToken ?? token,
+        from: _rfc3339(morning),
+        to: _rfc3339(end),
         centerId: widget.session.centerHeader,
       );
       if (!mounted) return;
       setState(() {
         _page = page;
+        _sessions = sessions;
         _loading = false;
       });
     } on Object catch (error) {
@@ -123,6 +139,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
                 ? const SizedBox.shrink()
                 : AvailabilityWeek(
                     hours: page?.hours ?? const [],
+                    sessions: _sessions,
                     onAdd: _add,
                     onToggle: _toggle,
                   ),

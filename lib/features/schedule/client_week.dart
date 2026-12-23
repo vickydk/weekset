@@ -17,6 +17,7 @@ class WeekBooking {
     required this.startsAt,
     required this.endsAt,
     this.seriesId = '',
+    this.clientName = '',
   });
 
   final String id;
@@ -26,6 +27,7 @@ class WeekBooking {
   final String startsAt;
   final String endsAt;
   final String seriesId;
+  final String clientName;
 
   String get day => dayLabelOf(startsAt);
 
@@ -47,6 +49,7 @@ class WeekBooking {
       startsAt: json['starts_at'] as String? ?? '',
       endsAt: json['ends_at'] as String? ?? '',
       seriesId: json['series_id'] as String? ?? '',
+      clientName: client,
     );
   }
 }

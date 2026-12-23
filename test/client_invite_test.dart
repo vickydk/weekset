@@ -157,7 +157,7 @@ void main() {
     await tester.enterText(fields.at(3), 'long-enough');
     await _tap(tester, find.text('Create account'));
     expect(find.byType(RoleShell), findsOneWidget);
-    expect(find.text('Availability'), findsOneWidget);
+    expect(find.text('Week'), findsOneWidget);
     expect(server.workspace['workplace_name'], 'Anytime');
     expect(server.workspace['timezone'], 'Asia/Jakarta');
   });

@@ -18,6 +18,7 @@ WidgetbookFolder availabilityFolder() {
           WidgetbookUseCase(name: 'empty template', builder: _empty),
           WidgetbookUseCase(name: 'open week', builder: _open),
           WidgetbookUseCase(name: 'one hour closed', builder: _closed),
+          WidgetbookUseCase(name: 'booked sessions', builder: _booked),
         ],
       ),
       WidgetbookComponent(
@@ -137,6 +138,30 @@ Widget _cancel(SessionStatus status, {bool late = false}) {
         endsAt: '2026-12-25T01:00:00Z',
       ),
       preview: CancelPreview(late: late, counts: late, cutoffHours: 12),
+    ),
+  );
+}
+
+Widget _booked(BuildContext context) {
+  return _frame(
+    AvailabilityWeek(
+      onAdd: () {},
+      onToggle: (_) {},
+      hours: const [
+        HourSlot(time: '07:00', open: true, startsAt: '2026-12-28T00:00:00Z'),
+        HourSlot(time: '09:00', open: false, startsAt: '2026-12-28T02:00:00Z'),
+      ],
+      sessions: const [
+        WeekBooking(
+          id: '1',
+          time: '08:00',
+          title: 'Maya Chen',
+          clientName: 'Maya Chen',
+          status: SessionStatus.confirmed,
+          startsAt: '2026-12-28T01:00:00Z',
+          endsAt: '2026-12-28T02:00:00Z',
+        ),
+      ],
     ),
   );
 }

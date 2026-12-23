@@ -5,6 +5,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/secondary_button.dart';
+import '../../core/widgets/status_chip.dart';
+import 'client_week.dart';
 
 /// One saved weekly window.
 class TemplateWindow {
@@ -98,22 +100,30 @@ String _hour(String iso) {
   return '$hour:$minute';
 }
 
-/// The trainer's week. The hour is the largest text, with an open or closed label.
+/// The PT's next two weeks: booked sessions between the open and closed hours,
+/// under one heading for each day.
 class AvailabilityWeek extends StatelessWidget {
   const AvailabilityWeek({
     required this.hours,
+    this.sessions = const [],
     this.onAdd,
     this.onToggle,
     super.key,
   });
 
   final List<HourSlot> hours;
+  final List<WeekBooking> sessions;
   final VoidCallback? onAdd;
   final ValueChanged<HourSlot>? onToggle;
 
   @override
   Widget build(BuildContext context) {
-    if (hours.isEmpty) {
+    final rows = [
+      for (final hour in hours) (at: hour.startsAt ?? '', row: _hour(hour)),
+      for (final session in sessions)
+        if (_belongs(session)) (at: session.startsAt, row: _session(session)),
+    ];
+    if (rows.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -129,9 +139,22 @@ class AvailabilityWeek extends StatelessWidget {
         ],
       );
     }
+    // The API sends every instant in UTC, so the text sorts by date and hour.
+    rows.sort((a, b) => a.at.compareTo(b.at));
+    final today = dayLabel(DateTime.now());
+    final children = <Widget>[];
+    var day = '';
+    for (final entry in rows) {
+      final next = dayLabelOf(entry.at);
+      if (next != day) {
+        day = next;
+        children.add(_heading(day == today ? 'Today, $day' : day));
+      }
+      children.add(entry.row);
+    }
     return ListView(
       children: [
-        for (final hour in hours) _row(hour),
+        ...children,
         if (onAdd != null) ...[
           const SizedBox(height: 16),
           SecondaryButton(label: 'Add hours', onPressed: onAdd),
@@ -140,27 +163,71 @@ class AvailabilityWeek extends StatelessWidget {
     );
   }
 
-  Widget _row(HourSlot hour) {
+  /// A cancelled or declined hour is open again, so it is listed as open.
+  bool _belongs(WeekBooking session) =>
+      session.status != SessionStatus.cancelled &&
+      session.status != SessionStatus.declined;
+
+  Widget _heading(String text) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
+      padding: const EdgeInsets.only(top: 8, bottom: 8),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: AppColors.paper,
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
+  Widget _session(WeekBooking session) {
+    return _card(
+      time: session.time,
+      label: session.clientName.isEmpty ? session.title : session.clientName,
+      labelColor: AppColors.paper,
+      trailing: StatusChip(status: session.status),
+    );
+  }
+
+  Widget _hour(HourSlot hour) {
+    return _card(
+      time: hour.time,
+      label: hour.open ? 'Open' : 'Closed',
+      labelColor: AppColors.muted,
+      trailing: onToggle == null
+          ? null
+          : TextButton(
+              onPressed: () => onToggle!(hour),
+              child: Text(hour.open ? 'Close' : 'Open again'),
+            ),
+    );
+  }
+
+  Widget _card({
+    required String time,
+    required String label,
+    required Color labelColor,
+    Widget? trailing,
+  }) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          onTap: onToggle == null ? null : () => onToggle!(hour),
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.line),
-            ),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Row(
+        children: [
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  hour.time,
+                  time,
                   style: const TextStyle(
                     color: AppColors.paper,
                     fontSize: 28,
@@ -168,22 +235,12 @@ class AvailabilityWeek extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  hour.open ? 'Open' : 'Closed',
-                  style: const TextStyle(color: AppColors.muted, fontSize: 14),
-                ),
-                if (hour.day.isNotEmpty)
-                  Text(
-                    hour.day,
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 14,
-                    ),
-                  ),
+                Text(label, style: TextStyle(color: labelColor, fontSize: 16)),
               ],
             ),
           ),
-        ),
+          ?trailing,
+        ],
       ),
     );
   }

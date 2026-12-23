@@ -202,7 +202,7 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('What do I do next?'), findsOneWidget);
     expect(find.text('No session today'), findsOneWidget);
-    expect(find.text('Availability'), findsNothing);
+    expect(find.text('Week'), findsNothing);
     expect(find.byType(AppTabBar), findsOneWidget);
   });
 

@@ -38,6 +38,7 @@ void main() {
           }
           return http.Response(
             jsonEncode({
+              'bookings': <Object>[],
               'windows': <Object>[],
               'closed': <Object>[],
               'template': template,
