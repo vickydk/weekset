@@ -3,6 +3,7 @@ import 'package:weekset/core/format/dates.dart';
 import 'package:weekset/features/auth/auth_api.dart';
 import 'package:weekset/features/balance/balance.dart';
 import 'package:weekset/features/balance/client_balance.dart';
+import 'package:weekset/features/home/client_home.dart';
 import 'package:weekset/features/profile/profile_tab.dart';
 import 'package:weekset/features/progress/history_page.dart';
 import 'package:weekset/features/schedule/cancel_page.dart';
@@ -76,6 +77,68 @@ void main() {
     );
     expect(find.text('15:00'), findsNothing);
     expect(find.text('16:00'), findsOneWidget);
+    expect(find.textContaining('Alex cancelled.'), findsOneWidget);
+  });
+
+  testWidgets('Home says when the trainer cancelled today', (tester) async {
+    Map<String, Object?> gone(int hour, bool byTrainer) => bookingJson(
+      'gone$hour',
+      day: 23,
+      hour: hour,
+      status: 'cancelled',
+      more: {'cancelled_by_trainer': byTrainer},
+    );
+    await openPage(
+      tester,
+      tabPage(
+        ClientHome(
+          desk: sampleDesk(
+            'client',
+            club: SampleClub(
+              answers: {
+                'GET /v1/bookings': {
+                  'bookings': [gone(15, false), gone(16, true)],
+                },
+              },
+            ),
+          ),
+          onSchedule: () {},
+        ),
+      ),
+    );
+    expect(find.text('15:00'), findsNothing);
+    expect(find.text('16:00'), findsOneWidget);
+    expect(find.textContaining('Alex cancelled.'), findsOneWidget);
+  });
+
+  testWidgets('a client reads the rule with the balance', (tester) async {
+    await openPage(
+      tester,
+      ClientBalancePage(desk: sampleDesk('client'), trainerName: 'Alex'),
+    );
+    expect(
+      find.text(
+        'Cancel at least 12 hours before a session. '
+        'A later cancel uses 1 session. A no-show uses 1 session.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the balance opens when the rule does not load', (tester) async {
+    await openPage(
+      tester,
+      ClientBalancePage(
+        desk: sampleDesk(
+          'client',
+          club: SampleClub(
+            answers: {'GET /v1/session-policy': const AuthException('offline')},
+          ),
+        ),
+        trainerName: 'Alex',
+      ),
+    );
+    expect(find.text('6 sessions left'), findsOneWidget);
   });
 
   testWidgets('a fixed week shows every date that was left out', (

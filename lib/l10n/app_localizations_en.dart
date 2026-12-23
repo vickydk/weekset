@@ -815,6 +815,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$n hours before the start',
       one: '1 hour before the start',
+      zero: 'Until the session starts',
     );
     return '$_temp0';
   }
@@ -1274,6 +1275,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSessionsWeek => 'No sessions this week.';
 
   @override
+  String get noShowIsFree =>
+      'A log uses 1 session. With your rules, a no-show uses none.';
+
+  @override
   String noSoloLead(String name) {
     return 'Ask $name if you want exercises for a day you train alone.';
   }
@@ -1460,6 +1465,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get open => 'Open';
+
+  @override
+  String get openAgain => 'Open again';
 
   @override
   String get openHour => 'Open hour';
@@ -1717,13 +1725,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleTrainerDetail => 'Start alone, then add your clients';
 
   @override
+  String ruleCancelBy(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Cancel at least $n hours before a session.',
+      one: 'Cancel at least 1 hour before a session.',
+      zero: 'You can cancel until the session starts.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ruleLateCounts => 'A later cancel uses 1 session.';
+
+  @override
+  String get ruleLateFree => 'A later cancel uses no session.';
+
+  @override
+  String get ruleNoShowCounts => 'A no-show uses 1 session.';
+
+  @override
+  String get ruleNoShowFree => 'A no-show uses no session.';
+
+  @override
   String rulesCount(int n) {
-    return '$n hours, late cancel counts';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n hours, late cancel counts',
+      zero: 'Cancel until the start',
+    );
+    return '$_temp0';
   }
 
   @override
   String rulesFree(int n) {
-    return '$n hours, late cancel is free';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n hours, late cancel is free',
+      zero: 'Cancel until the start',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2093,12 +2137,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tapToRequest => 'Tap to request';
 
   @override
-  String get openAgain => 'Open again';
-
-  @override
-  String get waitingForYou => 'Waiting for your answer';
-
-  @override
   String get thisPhone => 'This phone';
 
   @override
@@ -2250,6 +2288,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get waitingForYou => 'Waiting for your answer';
+
+  @override
   String waitingLead(String day, String name) {
     return '$day. $name will confirm or decline.';
   }
@@ -2326,6 +2367,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other:
           'It starts in more than $n hours, so you can cancel without using a session.',
       one: 'It starts in more than 1 hour, so you can cancel without using a session.',
+      zero: 'You can cancel until it starts without using a session.',
     );
     return '$_temp0';
   }

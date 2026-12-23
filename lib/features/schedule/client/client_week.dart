@@ -155,7 +155,9 @@ class _ClientWeekViewState extends State<ClientWeekView> {
           BookingRow(
             booking: booking,
             title: dates.day(booking.startsAt),
-            sub: booking.trainerName,
+            sub: booking.byTrainer
+                ? l10n.trainerCancelled(firstName(booking.trainerName))
+                : booking.trainerName,
           ),
       ],
     );

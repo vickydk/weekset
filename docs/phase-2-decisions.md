@@ -19,7 +19,10 @@ agree, the API won.
 - Trainers pick a cancel limit of 2, 6, 12, 24 or 48 hours.
 - Saving weekly hours publishes them at once. "Close" on one hour closes only that date.
 - Requests are listed under today's sessions, because they can be for any day.
-- A cancelled session leaves Today and the week. A client still sees one that the trainer cancelled.
+- A cancelled session leaves Today and the week. A client still sees one that the trainer cancelled, on Home and in the week.
+- A client reads the trainer's cancel rule above the balance, not only when they cancel.
+- The rule can be "until the session starts". Then no cancel is late.
+- A trainer can cancel a session that has started, for an hour that did not happen. It uses no session.
 - When a client asks to move a session, the old hour stays booked until the trainer answers.
 - A trainer cannot set, skip or move a client's date for them. The API has no way to do it yet.
 

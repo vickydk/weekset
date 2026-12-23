@@ -6,6 +6,7 @@ import '../../core/network/backend.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/page_frame.dart';
 import '../../core/widgets/primary_button.dart';
+import '../schedule/domain/session_rules.dart';
 import 'balance.dart';
 import 'balance_view.dart';
 
@@ -24,8 +25,12 @@ class ClientBalancePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Loader(
-      load: () async => Balance.fromJson(await desk.api.get('/v1/balance')),
-      builder: (context, balance, reload) {
+      load: () => (
+        desk.api.get('/v1/balance').then(Balance.fromJson),
+        loadRules(desk.api),
+      ).wait,
+      builder: (context, data, reload) {
+        final (balance, rules) = data;
         void report(LedgerEntry entry) => open<void>(
           context,
           ReportMistakePage(
@@ -40,6 +45,7 @@ class ClientBalancePage extends StatelessWidget {
           eyebrow: l10n.balance,
           notStarted: l10n.notCountedLead(trainerName),
           onEntry: report,
+          rules: rules?.words(l10n) ?? '',
           actions: [
             if (balance.entries.isNotEmpty)
               TextLink(

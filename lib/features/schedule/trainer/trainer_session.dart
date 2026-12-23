@@ -12,6 +12,7 @@ import '../../session_log/presentation/session_log_page.dart';
 import '../booking_row.dart';
 import '../cancel_page.dart';
 import '../domain/booking.dart';
+import '../domain/session_rules.dart';
 
 /// One session of the trainer. What it asks depends on where the session is:
 /// a request, a move, an hour ahead, an hour that passed, or an outcome.
@@ -172,6 +173,7 @@ class _TrainerSessionPageState extends State<TrainerSessionPage> with Acting {
           error: error,
           onLog: _log,
           onNoShow: () => _send('no-show'),
+          onCancel: _cancel,
         );
       case SessionStatus.confirmed when booking.cover:
         return CoverSessionPage(desk: _desk, booking: booking, onLog: _log);
@@ -240,6 +242,7 @@ class _DidTheyTrain extends StatelessWidget {
     required this.error,
     required this.onLog,
     required this.onNoShow,
+    required this.onCancel,
   });
 
   final Desk desk;
@@ -248,36 +251,56 @@ class _DidTheyTrain extends StatelessWidget {
   final String? error;
   final VoidCallback onLog;
   final VoidCallback onNoShow;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final client = firstName(booking.clientName);
     return Quiet(
-      load: () => clientBalance(desk.api, booking),
-      builder: (context, balance) => PageFrame(
-        eyebrow: '${context.dates.weekday(booking.startsAt)} ${booking.time}',
-        title: l10n.didClientTrain(client),
-        lead: l10n.didClientTrainLead(client),
-        error: error,
-        actions: [
-          PrimaryButton(label: l10n.openLog, onPressed: busy ? null : onLog),
-          CardButton(label: l10n.markNoShow, onPressed: busy ? null : onNoShow),
-        ],
-        children: [
-          BookingRow(
-            booking: booking,
-            title: booking.clientName,
-            sub: balance == null ? null : balanceTitle(l10n, balance),
-          ),
-          Text(
-            balance != null && balance.started
-                ? l10n.eitherUsesOne(balance.left, balance.left - 1)
-                : l10n.canWaiveLater,
-            style: rowQuiet,
-          ),
-        ],
-      ),
+      load: () => (
+        clientBalance(desk.api, booking),
+        booking.cover ? Future<SessionRules?>.value() : loadRules(desk.api),
+      ).wait,
+      builder: (context, data) {
+        final balance = data?.$1;
+        final noShowFree = data?.$2?.noShowCounts == false;
+        return PageFrame(
+          eyebrow: '${context.dates.weekday(booking.startsAt)} ${booking.time}',
+          title: l10n.didClientTrain(client),
+          lead: l10n.didClientTrainLead(client),
+          error: error,
+          actions: [
+            PrimaryButton(label: l10n.openLog, onPressed: busy ? null : onLog),
+            CardButton(
+              label: l10n.markNoShow,
+              onPressed: busy ? null : onNoShow,
+            ),
+            // The hour did not happen, and that was not the client's doing.
+            if (!booking.cover)
+              TextLink(
+                label: l10n.cancelSession,
+                ends: true,
+                onPressed: busy ? null : onCancel,
+              ),
+          ],
+          children: [
+            BookingRow(
+              booking: booking,
+              title: booking.clientName,
+              sub: balance == null ? null : balanceTitle(l10n, balance),
+            ),
+            Text(
+              noShowFree
+                  ? l10n.noShowIsFree
+                  : balance != null && balance.started
+                  ? l10n.eitherUsesOne(balance.left, balance.left - 1)
+                  : l10n.canWaiveLater,
+              style: rowQuiet,
+            ),
+          ],
+        );
+      },
     );
   }
 }

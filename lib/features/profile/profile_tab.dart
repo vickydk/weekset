@@ -8,6 +8,7 @@ import '../inbox/inbox.dart';
 import 'account_pages.dart';
 import 'goal_page.dart';
 import 'settings_pages.dart';
+import '../schedule/domain/session_rules.dart';
 
 /// The person and their choices, for a client and a trainer.
 class ProfileTab extends StatelessWidget {

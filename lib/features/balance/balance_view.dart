@@ -13,6 +13,7 @@ class BalanceView extends StatelessWidget {
     required this.notStarted,
     this.actions = const [],
     this.onEntry,
+    this.rules = '',
     super.key,
   });
 
@@ -21,6 +22,9 @@ class BalanceView extends StatelessWidget {
   final String notStarted;
   final List<Widget> actions;
   final ValueChanged<LedgerEntry>? onEntry;
+
+  /// When a missed session counts, for the client.
+  final String rules;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +40,10 @@ class BalanceView extends StatelessWidget {
           : l10n.validUntilNewest(until),
       actions: actions,
       children: [
+        if (rules.isNotEmpty) ...[
+          Text(rules, style: rowQuiet),
+          const SizedBox(height: 16),
+        ],
         for (final entry in balance.entries)
           EntryRow(
             entry: entry,

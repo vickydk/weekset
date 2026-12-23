@@ -809,6 +809,7 @@ class AppLocalizationsId extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n jam sebelum mulai',
+      zero: 'Sampai sesi mulai',
     );
     return '$_temp0';
   }
@@ -1262,6 +1263,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get noSessionsWeek => 'Tidak ada sesi minggu ini.';
 
   @override
+  String get noShowIsFree =>
+      'Catatan latihan memakai 1 sesi. Dengan aturanmu, tidak datang tidak memakai sesi.';
+
+  @override
   String noSoloLead(String name) {
     return 'Minta ke $name jika ingin latihan untuk hari kamu berlatih sendiri.';
   }
@@ -1450,6 +1455,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get open => 'Terbuka';
+
+  @override
+  String get openAgain => 'Buka lagi';
 
   @override
   String get openHour => 'Jam terbuka';
@@ -1707,13 +1715,48 @@ class AppLocalizationsId extends AppLocalizations {
   String get roleTrainerDetail => 'Mulai sendiri, lalu tambah klienmu';
 
   @override
+  String ruleCancelBy(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Batalkan paling lambat $n jam sebelum sesi.',
+      zero: 'Kamu bisa membatalkan sampai sesi mulai.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ruleLateCounts => 'Batal setelah itu memakai 1 sesi.';
+
+  @override
+  String get ruleLateFree => 'Batal setelah itu tidak memakai sesi.';
+
+  @override
+  String get ruleNoShowCounts => 'Tidak datang memakai 1 sesi.';
+
+  @override
+  String get ruleNoShowFree => 'Tidak datang tidak memakai sesi.';
+
+  @override
   String rulesCount(int n) {
-    return '$n jam, batal terlambat dihitung';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n jam, batal terlambat dihitung',
+      zero: 'Bisa batal sampai mulai',
+    );
+    return '$_temp0';
   }
 
   @override
   String rulesFree(int n) {
-    return '$n jam, batal terlambat gratis';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n jam, batal terlambat gratis',
+      zero: 'Bisa batal sampai mulai',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2066,12 +2109,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get tapToRequest => 'Ketuk untuk meminta';
 
   @override
-  String get openAgain => 'Buka lagi';
-
-  @override
-  String get waitingForYou => 'Menunggu jawabanmu';
-
-  @override
   String get thisPhone => 'Ponsel ini';
 
   @override
@@ -2223,6 +2260,9 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get waitingForYou => 'Menunggu jawabanmu';
+
+  @override
   String waitingLead(String day, String name) {
     return '$day. $name akan mengonfirmasi atau menolak.';
   }
@@ -2297,6 +2337,7 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Sesi mulai lebih dari $n jam lagi, jadi kamu bisa batal tanpa memakai sesi.',
+      zero: 'Kamu bisa batal sampai sesi mulai tanpa memakai sesi.',
     );
     return '$_temp0';
   }

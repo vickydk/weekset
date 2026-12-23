@@ -163,6 +163,14 @@ class ClientHomeView extends StatelessWidget {
       for (final booking in ahead)
         if (sameDay(booking.startsAt, now)) booking,
     ];
+    // Somebody who does not know would come for nothing.
+    final lost = [
+      for (final booking in day.bookings)
+        if (booking.status == SessionStatus.cancelled &&
+            booking.byTrainer &&
+            sameDay(booking.startsAt, now))
+          booking,
+    ];
     final shown = today.isNotEmpty ? today : ahead.take(1).toList();
     final name = firstName(desk.person.displayName);
     final next = ahead.isEmpty
@@ -186,6 +194,13 @@ class ClientHomeView extends StatelessWidget {
           Text(l10n.noSessionToday, style: rowTitle),
           const SizedBox(height: 16),
         ],
+        for (final booking in lost)
+          BookingRow(
+            booking: booking,
+            title: booking.trainerName,
+            sub: l10n.trainerCancelled(firstName(booking.trainerName)),
+            onTap: () => onBooking(booking),
+          ),
         for (final booking in shown)
           BookingRow(
             booking: booking,

@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/page_frame.dart';
 import '../../core/widgets/primary_button.dart';
 import '../schedule/client/fixed_week.dart';
+import '../schedule/domain/session_rules.dart';
 
 /// The name of a language, always in that language.
 String languageName(AppLocalizations l10n, String code) => switch (code) {
@@ -281,26 +282,6 @@ class RemindersOffPage extends StatelessWidget {
   }
 }
 
-/// When a cancel is free, and what uses a session. It is copied onto every
-/// session when it is booked, so a change never touches an older one.
-class SessionRules {
-  const SessionRules({
-    this.cutoffHours = 12,
-    this.lateCounts = true,
-    this.noShowCounts = true,
-  });
-
-  final int cutoffHours;
-  final bool lateCounts;
-  final bool noShowCounts;
-
-  factory SessionRules.fromJson(Map<String, dynamic> json) => SessionRules(
-    cutoffHours: json['cancel_cutoff_hours'] as int? ?? 12,
-    lateCounts: json['late_cancel_counts'] as bool? ?? true,
-    noShowCounts: json['no_show_counts'] as bool? ?? true,
-  );
-}
-
 class SessionRulesPage extends StatelessWidget {
   const SessionRulesPage({required this.desk, super.key});
 
@@ -344,7 +325,7 @@ class _RulesState extends State<_Rules> with Acting {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final hours = {2, 6, 12, 24, 48, _hours}.toList()..sort();
+    final hours = {0, 2, 6, 12, 24, 48, _hours}.toList()..sort();
     return PageFrame(
       eyebrow: l10n.profile,
       title: l10n.sessionRules,

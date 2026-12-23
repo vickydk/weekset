@@ -8,6 +8,7 @@ import 'package:weekset/features/client/domain/invite_text.dart';
 import 'package:weekset/features/clients/add_client.dart';
 import 'package:weekset/features/clients/clients_tab.dart';
 import 'package:weekset/features/home/home.dart';
+import 'package:weekset/features/schedule/cancel_page.dart';
 import 'package:weekset/features/home/trainer_today.dart';
 import 'package:weekset/features/schedule/domain/hours.dart';
 import 'package:weekset/features/schedule/domain/log.dart';
@@ -151,6 +152,33 @@ void main() {
     await tester.tapText('Waive this session');
     expect(find.textContaining('This used no session.'), findsOneWidget);
     expect(find.text('Waive this session'), findsNothing);
+  });
+
+  testWidgets('a started session can be cancelled, and the rule is right', (
+    tester,
+  ) async {
+    await openPage(
+      tester,
+      TrainerSessionPage(
+        desk: sampleDesk(
+          'trainer',
+          club: SampleClub(
+            answers: {
+              'GET /v1/session-policy': {
+                'cancel_cutoff_hours': 0,
+                'late_cancel_counts': true,
+                'no_show_counts': false,
+              },
+            },
+          ),
+        ),
+        booking: now,
+      ),
+    );
+    expect(find.textContaining('a no-show uses none'), findsOneWidget);
+    expect(find.textContaining('Either choice'), findsNothing);
+    await tester.tapText('Cancel session');
+    expect(find.byType(CancelPage), findsOneWidget);
   });
 
   group('the session log', () {

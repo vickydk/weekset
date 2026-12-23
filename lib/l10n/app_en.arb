@@ -592,7 +592,7 @@
       }
     }
   },
-  "hoursBefore": "{n, plural, =1{1 hour before the start} other{{n} hours before the start}}",
+  "hoursBefore": "{n, plural, =0{Until the session starts} =1{1 hour before the start} other{{n} hours before the start}}",
   "@hoursBefore": {
     "placeholders": {
       "n": {
@@ -956,6 +956,7 @@
   },
   "noSessionToday": "No session today",
   "noSessionsWeek": "No sessions this week.",
+  "noShowIsFree": "A log uses 1 session. With your rules, a no-show uses none.",
   "noSoloLead": "Ask {name} if you want exercises for a day you train alone.",
   "@noSoloLead": {
     "placeholders": {
@@ -1049,6 +1050,7 @@
   "onlyClientJoinsNext": "Sign out, then open the invite again with a client account.",
   "onlyThisDate": "Only this date. The rest of your fixed week stays.",
   "open": "Open",
+  "openAgain": "Open again",
   "openHour": "Open hour",
   "openHours": "Open hours",
   "openIt": "Open",
@@ -1218,7 +1220,19 @@
   "roleClientDetail": "Join with your trainer's invite",
   "roleTrainer": "Trainer",
   "roleTrainerDetail": "Start alone, then add your clients",
-  "rulesCount": "{n} hours, late cancel counts",
+  "ruleCancelBy": "{n, plural, =0{You can cancel until the session starts.} =1{Cancel at least 1 hour before a session.} other{Cancel at least {n} hours before a session.}}",
+  "@ruleCancelBy": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ruleLateCounts": "A later cancel uses 1 session.",
+  "ruleLateFree": "A later cancel uses no session.",
+  "ruleNoShowCounts": "A no-show uses 1 session.",
+  "ruleNoShowFree": "A no-show uses no session.",
+  "rulesCount": "{n, plural, =0{Cancel until the start} other{{n} hours, late cancel counts}}",
   "@rulesCount": {
     "placeholders": {
       "n": {
@@ -1226,7 +1240,7 @@
       }
     }
   },
-  "rulesFree": "{n} hours, late cancel is free",
+  "rulesFree": "{n, plural, =0{Cancel until the start} other{{n} hours, late cancel is free}}",
   "@rulesFree": {
     "placeholders": {
       "n": {
@@ -1504,8 +1518,6 @@
   "tapInvite": "A link is shown only once. To share again, tap an invite, cancel it and make a new one.",
   "tapSetToType": "Tap a set to type the load and the reps.",
   "tapToRequest": "Tap to request",
-  "openAgain": "Open again",
-  "waitingForYou": "Waiting for your answer",
   "thisPhone": "This phone",
   "thisUsedNone": "This used no session.",
   "thisUsedOne": "This used 1 session.",
@@ -1633,6 +1645,7 @@
       }
     }
   },
+  "waitingForYou": "Waiting for your answer",
   "waitingLead": "{day}. {name} will confirm or decline.",
   "@waitingLead": {
     "placeholders": {
@@ -1675,7 +1688,7 @@
     }
   },
   "willNotCount": "This session will not count",
-  "willNotCountLead": "{n, plural, =1{It starts in more than 1 hour, so you can cancel without using a session.} other{It starts in more than {n} hours, so you can cancel without using a session.}}",
+  "willNotCountLead": "{n, plural, =0{You can cancel until it starts without using a session.} =1{It starts in more than 1 hour, so you can cancel without using a session.} other{It starts in more than {n} hours, so you can cancel without using a session.}}",
   "@willNotCountLead": {
     "placeholders": {
       "n": {

@@ -1391,7 +1391,7 @@ abstract class AppLocalizations {
   /// No description provided for @hoursBefore.
   ///
   /// In en, this message translates to:
-  /// **'{n, plural, =1{1 hour before the start} other{{n} hours before the start}}'**
+  /// **'{n, plural, =0{Until the session starts} =1{1 hour before the start} other{{n} hours before the start}}'**
   String hoursBefore(int n);
 
   /// No description provided for @hoursOverlap.
@@ -2096,6 +2096,12 @@ abstract class AppLocalizations {
   /// **'No sessions this week.'**
   String get noSessionsWeek;
 
+  /// No description provided for @noShowIsFree.
+  ///
+  /// In en, this message translates to:
+  /// **'A log uses 1 session. With your rules, a no-show uses none.'**
+  String get noShowIsFree;
+
   /// No description provided for @noSoloLead.
   ///
   /// In en, this message translates to:
@@ -2443,6 +2449,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open'**
   String get open;
+
+  /// No description provided for @openAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Open again'**
+  String get openAgain;
 
   /// No description provided for @openHour.
   ///
@@ -2882,16 +2894,46 @@ abstract class AppLocalizations {
   /// **'Start alone, then add your clients'**
   String get roleTrainerDetail;
 
+  /// No description provided for @ruleCancelBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{You can cancel until the session starts.} =1{Cancel at least 1 hour before a session.} other{Cancel at least {n} hours before a session.}}'**
+  String ruleCancelBy(int n);
+
+  /// No description provided for @ruleLateCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'A later cancel uses 1 session.'**
+  String get ruleLateCounts;
+
+  /// No description provided for @ruleLateFree.
+  ///
+  /// In en, this message translates to:
+  /// **'A later cancel uses no session.'**
+  String get ruleLateFree;
+
+  /// No description provided for @ruleNoShowCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'A no-show uses 1 session.'**
+  String get ruleNoShowCounts;
+
+  /// No description provided for @ruleNoShowFree.
+  ///
+  /// In en, this message translates to:
+  /// **'A no-show uses no session.'**
+  String get ruleNoShowFree;
+
   /// No description provided for @rulesCount.
   ///
   /// In en, this message translates to:
-  /// **'{n} hours, late cancel counts'**
+  /// **'{n, plural, =0{Cancel until the start} other{{n} hours, late cancel counts}}'**
   String rulesCount(int n);
 
   /// No description provided for @rulesFree.
   ///
   /// In en, this message translates to:
-  /// **'{n} hours, late cancel is free'**
+  /// **'{n, plural, =0{Cancel until the start} other{{n} hours, late cancel is free}}'**
   String rulesFree(int n);
 
   /// No description provided for @saidComing.
@@ -3440,18 +3482,6 @@ abstract class AppLocalizations {
   /// **'Tap to request'**
   String get tapToRequest;
 
-  /// No description provided for @openAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Open again'**
-  String get openAgain;
-
-  /// No description provided for @waitingForYou.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for your answer'**
-  String get waitingForYou;
-
   /// No description provided for @thisPhone.
   ///
   /// In en, this message translates to:
@@ -3692,6 +3722,12 @@ abstract class AppLocalizations {
   /// **'Waiting for {name}'**
   String waitingFor(String name);
 
+  /// No description provided for @waitingForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your answer'**
+  String get waitingForYou;
+
   /// No description provided for @waitingLead.
   ///
   /// In en, this message translates to:
@@ -3803,7 +3839,7 @@ abstract class AppLocalizations {
   /// No description provided for @willNotCountLead.
   ///
   /// In en, this message translates to:
-  /// **'{n, plural, =1{It starts in more than 1 hour, so you can cancel without using a session.} other{It starts in more than {n} hours, so you can cancel without using a session.}}'**
+  /// **'{n, plural, =0{You can cancel until it starts without using a session.} =1{It starts in more than 1 hour, so you can cancel without using a session.} other{It starts in more than {n} hours, so you can cancel without using a session.}}'**
   String willNotCountLead(int n);
 
   /// No description provided for @workoutNotes.
