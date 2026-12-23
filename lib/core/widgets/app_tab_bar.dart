@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Bottom tabs. The selected tab is lime and labeled.
+/// Bottom tabs, by name. A lime dot sits under the open one.
 class AppTabBar extends StatelessWidget {
   const AppTabBar({
     required this.items,
@@ -11,7 +11,7 @@ class AppTabBar extends StatelessWidget {
     super.key,
   });
 
-  final List<AppTab> items;
+  final List<String> items;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
@@ -19,37 +19,56 @@ class AppTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.charcoal,
+      shape: const Border(top: BorderSide(color: AppColors.line)),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 64,
+        child: IntrinsicHeight(
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var i = 0; i < items.length; i++)
+              for (final (index, label) in items.indexed)
                 Expanded(
-                  child: InkWell(
-                    onTap: () => onSelected(i),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          items[i].icon,
-                          color: i == selectedIndex
-                              ? AppColors.lime
-                              : AppColors.muted,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          items[i].label,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: i == selectedIndex
-                                ? AppColors.lime
-                                : AppColors.muted,
+                  child: Semantics(
+                    button: true,
+                    selected: index == selectedIndex,
+                    child: InkWell(
+                      onTap: () => onSelected(index),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 28),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  label,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: index == selectedIndex
+                                        ? AppColors.paper
+                                        : AppColors.muted,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: index == selectedIndex
+                                      ? AppColors.lime
+                                      : Colors.transparent,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -59,11 +78,4 @@ class AppTabBar extends StatelessWidget {
       ),
     );
   }
-}
-
-class AppTab {
-  const AppTab({required this.label, required this.icon});
-
-  final String label;
-  final IconData icon;
 }

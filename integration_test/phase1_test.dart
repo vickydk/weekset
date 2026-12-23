@@ -225,10 +225,14 @@ void main() {
       'PT sees the finished hour',
       await appears(find.text('Completed')) || seen('Write the log'),
     );
-    await openTab('Availability');
+    await openTab('Hours');
     check('PT week shows open hours', await appears(find.text('Open')));
     check('PT week shows the closed hour', await reveal('Closed'));
     await openTab('Clients');
+    if (await appears(find.text('Movements'))) {
+      await tester.tap(find.text('Movements'));
+      await settle(4);
+    }
     check('PT sees the movement library', await appears(find.text('squat')));
     if (seen('squat')) {
       await tester.tap(find.text('squat').first);
@@ -239,6 +243,8 @@ void main() {
       'PT can assign that movement as a solo day',
       find.textContaining('Assign solo day to').evaluate().isNotEmpty,
     );
+    await tester.pageBack();
+    await settle(4);
     await openTab('Profile');
     await signOut();
     await appears(find.text('Log in'));
@@ -290,10 +296,7 @@ void main() {
     );
     await openTab('Branch');
     await signOut();
-    check(
-      'manager can sign out',
-      await appears(find.text('Log in')),
-    );
+    check('manager can sign out', await appears(find.text('Log in')));
 
     await login('ada.weekset.accept@gmail.com');
     check(
@@ -323,10 +326,7 @@ void main() {
     );
     await openTab('Center');
     await signOut();
-    check(
-      'center can sign out',
-      await appears(find.text('Log in')),
-    );
+    check('center can sign out', await appears(find.text('Log in')));
 
     expect(failed, isEmpty, reason: failed.join('\n'));
   });

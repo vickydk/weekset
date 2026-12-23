@@ -11,6 +11,9 @@ class AppTextField extends StatelessWidget {
     this.obscureText = false,
     this.keyboardType,
     this.onChanged,
+    this.maxLines = 1,
+    this.maxLength,
+    this.autofill,
     super.key,
   });
 
@@ -20,22 +23,37 @@ class AppTextField extends StatelessWidget {
   final bool obscureText;
   final TextInputType? keyboardType;
   final ValueChanged<String>? onChanged;
+  final int maxLines;
+  final int? maxLength;
+
+  /// What the phone's password manager fills in here.
+  final String? autofill;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: Theme.of(context).textTheme.bodyMedium),
+        ExcludeSemantics(
+          child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+        ),
         const SizedBox(height: 8),
-        TextField(
-          controller: controller,
-          obscureText: obscureText,
-          keyboardType: keyboardType,
-          onChanged: onChanged,
-          style: const TextStyle(color: AppColors.paper, fontSize: 16),
-          cursorColor: AppColors.lime,
-          decoration: InputDecoration(hintText: hint),
+        Semantics(
+          label: label,
+          child: TextField(
+            controller: controller,
+            obscureText: obscureText,
+            keyboardType: keyboardType,
+            onChanged: onChanged,
+            minLines: 1,
+            maxLines: maxLines,
+            maxLength: maxLength,
+            autofillHints: autofill == null ? null : [autofill!],
+            style: const TextStyle(color: AppColors.paper, fontSize: 16),
+            cursorColor: AppColors.lime,
+            // The limit holds without a counter under the field.
+            decoration: InputDecoration(hintText: hint, counterText: ''),
+          ),
         ),
       ],
     );

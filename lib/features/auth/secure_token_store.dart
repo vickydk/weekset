@@ -11,7 +11,11 @@ class SecureTokenStore implements TokenStore {
   static const _storage = FlutterSecureStorage();
 
   @override
-  Future<void> clear() => _storage.deleteAll();
+  Future<void> clear() async {
+    // Drafts and choices live beside the tokens and stay.
+    await _storage.delete(key: _access);
+    await _storage.delete(key: _refresh);
+  }
 
   @override
   Future<StoredTokens?> read() async {

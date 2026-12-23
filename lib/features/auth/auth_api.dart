@@ -2,12 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../home/home_card.dart';
-import '../schedule/availability_week.dart';
-import '../schedule/client_week.dart';
-import '../schedule/inbox.dart';
-import '../schedule/session_log.dart';
-import '../exercise/exercise_library.dart';
+import '../../core/config/app_config.dart';
+import '../client/domain/trainer_invite.dart';
 
 /// The signed-in person. Memberships decide whether a menu opens.
 class Profile {
@@ -77,6 +73,23 @@ class Membership {
   final String? branchName;
   final List<BranchName> branches;
 
+  /// The same membership, looking at one of its branches.
+  Membership atBranch(String id) {
+    for (final branch in branches) {
+      if (branch.id == id) {
+        return Membership(
+          role: role,
+          status: status,
+          fitnessCenterId: fitnessCenterId,
+          centerName: centerName,
+          branchName: branch.name,
+          branches: branches,
+        );
+      }
+    }
+    return this;
+  }
+
   factory Membership.fromJson(Map<String, dynamic> json) {
     final raw = json['branches'] as List<dynamic>? ?? const [];
     return Membership(
@@ -118,98 +131,35 @@ class AuthSession {
 }
 
 class AuthException implements Exception {
-  const AuthException(this.message);
+  const AuthException(this.message, {this.status, this.code = ''});
   final String message;
-}
 
-class PersonRow {
-  const PersonRow({
-    required this.userId,
-    required this.displayName,
-    required this.email,
-    required this.role,
-    required this.status,
-    required this.branchId,
-    required this.branchName,
-    required this.trainerName,
-  });
+  /// The API's stable code. The app chooses its words from it.
+  final String code;
 
-  final String userId;
-  final String displayName;
-  final String email;
-  final String role;
-  final String status;
-  final String branchId;
-  final String branchName;
-  final String trainerName;
+  /// The HTTP status, when the API answered.
+  final int? status;
 
-  factory PersonRow.fromJson(Map<String, dynamic> json) {
-    return PersonRow(
-      userId: json['user_id'] as String? ?? '',
-      displayName: json['display_name'] as String? ?? '',
-      email: json['email'] as String? ?? '',
-      role: json['role'] as String? ?? '',
-      status: json['status'] as String? ?? '',
-      branchId: json['branch_id'] as String? ?? '',
-      branchName: json['branch_name'] as String? ?? '',
-      trainerName: json['trainer_name'] as String? ?? '',
-    );
-  }
-}
-
-class OpenInvite {
-  const OpenInvite({
-    required this.email,
-    required this.role,
-    required this.branchName,
-  });
-
-  final String email;
-  final String role;
-  final String branchName;
-
-  factory OpenInvite.fromJson(Map<String, dynamic> json) {
-    return OpenInvite(
-      email: json['email'] as String? ?? '',
-      role: json['role'] as String? ?? '',
-      branchName: json['branch_name'] as String? ?? '',
-    );
-  }
-}
-
-class PeoplePage {
-  const PeoplePage({required this.people, required this.invites});
-
-  final List<PersonRow> people;
-  final List<OpenInvite> invites;
-
-  factory PeoplePage.fromJson(Map<String, dynamic> json) {
-    final people = json['people'] as List<dynamic>? ?? const [];
-    final invites = json['invites'] as List<dynamic>? ?? const [];
-    return PeoplePage(
-      people: people
-          .map((row) => PersonRow.fromJson(row as Map<String, dynamic>))
-          .toList(),
-      invites: invites
-          .map((row) => OpenInvite.fromJson(row as Map<String, dynamic>))
-          .toList(),
-    );
-  }
+  /// Screens show this text.
+  @override
+  String toString() => message;
 }
 
 /// Talks to /v1/auth and /v1/me.
 class AuthApi {
   AuthApi({http.Client? client, String? baseUrl})
     : _client = client ?? http.Client(),
-      baseUrl =
-          baseUrl ??
-          const String.fromEnvironment(
-            'API_URL',
-            defaultValue: 'http://localhost:8080',
-          );
+      baseUrl = baseUrl ?? AppConfig.apiUrl;
+
+  /// A weak signal is treated as no signal after this long.
+  static const _patience = Duration(seconds: 20);
 
   final http.Client _client;
   final String baseUrl;
+
+  /// Called when a signed-in request gets 401. Returns a new access token, or
+  /// null when the person has to log in again.
+  Future<String?> Function(String expired)? onExpired;
 
   Future<AuthSession> register({
     required String email,
@@ -243,539 +193,99 @@ class AuthApi {
     });
   }
 
-  Future<Map<String, dynamic>> addBranch({
-    required String accessToken,
-    required String name,
-  }) async {
-    final response = await _client.post(
-      Uri.parse('$baseUrl/v1/branches'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $accessToken',
-      },
-      body: jsonEncode({'name': name}),
-    );
-    if (response.statusCode != 201) {
-      throw const AuthException('unexpected error');
-    }
-    return jsonDecode(response.body) as Map<String, dynamic>;
+  /// A trainer without a center. They own a small workspace and train there.
+  Future<AuthSession> openWorkspace({
+    required String email,
+    required String password,
+    required String displayName,
+    required String workplaceName,
+    required String timezone,
+  }) {
+    return _session('POST', '/v1/trainer-workspaces', {
+      'email': email,
+      'password': password,
+      'display_name': displayName,
+      'workplace_name': workplaceName,
+      'timezone': timezone,
+    });
   }
 
-  Future<String> inviteManager({
-    required String accessToken,
-    required String email,
-    required List<String> branchIds,
-  }) async {
-    final response = await _client.post(
-      Uri.parse('$baseUrl/v1/invites'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $accessToken',
-      },
-      body: jsonEncode({
-        'email': email,
-        'role': 'manager',
-        'branch_ids': branchIds,
-      }),
-    );
-    if (response.statusCode != 201) {
-      throw const AuthException('That person cannot be invited.');
+  /// Who the invite connects to. It does not join yet.
+  Future<TrainerInvite> previewTrainerInvite(String token) async {
+    final response = await _client
+        .get(
+          Uri.parse(
+            '$baseUrl/v1/client-invites/preview'
+            '?token=${Uri.encodeQueryComponent(token)}',
+          ),
+        )
+        .timeout(_patience);
+    if (response.statusCode != 200) {
+      throw _failure(response, 'invite is not valid');
     }
     final json = jsonDecode(response.body) as Map<String, dynamic>;
-    return json['code'] as String? ?? '';
+    return TrainerInvite(
+      token: token,
+      trainerName: json['trainer_name'] as String? ?? '',
+      workplaceName: json['workplace_name'] as String? ?? '',
+    );
+  }
+
+  Future<void> acceptTrainerInvite({
+    required String accessToken,
+    required String token,
+  }) async {
+    final response = await _authed(
+      'POST',
+      '/v1/client-invites/accept',
+      accessToken,
+      body: {'token': token},
+    );
+    if (response.statusCode == 204) return;
+    throw _failure(response, 'invite is not valid');
   }
 
   Future<void> acceptInvite(String code) async {
     final response = await _send('POST', '/v1/invites/accept', {'code': code});
     if (response.statusCode == 204) return;
-    throw AuthException(_errorMessage(response, 'invite is not valid'));
+    throw _failure(response, 'invite is not valid');
   }
 
-  Future<HomeCard> home({
+  /// One signed-in call. An empty answer is an empty map. Throws an
+  /// [AuthException] with the API's code when it is refused.
+  Future<Map<String, dynamic>> call(
+    String method,
+    String path, {
     required String accessToken,
     String? centerId,
     String? branchId,
+    Object? body,
   }) async {
     final response = await _authed(
-      'GET',
-      '/v1/home',
-      accessToken,
-      branchId: branchId,
-      centerId: centerId,
-    );
-    if (response.statusCode != 200) {
-      throw AuthException(_errorMessage(response, 'unexpected error'));
-    }
-    return HomeCard.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
-  }
-
-  Future<AvailabilityPage> availability({
-    required String accessToken,
-    required String from,
-    required String to,
-    String? centerId,
-  }) async {
-    final response = await _authed(
-      'GET',
-      '/v1/availability?from=$from&to=$to',
-      accessToken,
-      centerId: centerId,
-    );
-    if (response.statusCode != 200) {
-      throw AuthException(_errorMessage(response, 'unexpected error'));
-    }
-    return AvailabilityPage.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
-    );
-  }
-
-  Future<void> replaceTemplate({
-    required String accessToken,
-    required List<TemplateWindow> windows,
-    String? centerId,
-  }) async {
-    final response = await _authed(
-      'PUT',
-      '/v1/availability/template',
-      accessToken,
-      centerId: centerId,
-      body: {
-        'windows': [
-          for (final window in windows)
-            {
-              'weekday': window.weekday,
-              'local_start': window.localStart,
-              'local_end': window.localEnd,
-            },
-        ],
-      },
-    );
-    if (response.statusCode != 204) {
-      throw AuthException(_errorMessage(response, 'check the hours'));
-    }
-  }
-
-  Future<void> closeHour({
-    required String accessToken,
-    required String startsAt,
-    required String endsAt,
-    String? centerId,
-  }) async {
-    final response = await _authed(
-      'POST',
-      '/v1/availability/exceptions',
-      accessToken,
-      centerId: centerId,
-      body: {'starts_at': startsAt, 'ends_at': endsAt},
-    );
-    if (response.statusCode != 201) {
-      throw AuthException(_errorMessage(response, 'check the hours'));
-    }
-  }
-
-  Future<void> reopenHour({
-    required String accessToken,
-    required String id,
-    String? centerId,
-  }) async {
-    final response = await _authed(
-      'DELETE',
-      '/v1/availability/exceptions/$id',
-      accessToken,
-      centerId: centerId,
-    );
-    if (response.statusCode != 204) {
-      throw AuthException(_errorMessage(response, 'check the hours'));
-    }
-  }
-
-  Future<List<WeekBooking>> bookings({
-    required String accessToken,
-    required String from,
-    required String to,
-    String? centerId,
-  }) async {
-    final response = await _authed(
-      'GET',
-      '/v1/bookings?from=$from&to=$to',
-      accessToken,
-      centerId: centerId,
-    );
-    if (response.statusCode != 200) {
-      throw AuthException(_errorMessage(response, 'unexpected error'));
-    }
-    final json = jsonDecode(response.body) as Map<String, dynamic>;
-    return [
-      for (final raw in json['bookings'] as List<dynamic>? ?? [])
-        WeekBooking.fromJson(raw as Map<String, dynamic>),
-    ];
-  }
-
-  Future<void> requestBooking({
-    required String accessToken,
-    required String startsAt,
-    required String endsAt,
-    String? centerId,
-  }) async {
-    final response = await _authed(
-      'POST',
-      '/v1/bookings',
-      accessToken,
-      centerId: centerId,
-      body: {'starts_at': startsAt, 'ends_at': endsAt},
-    );
-    if (response.statusCode != 201) {
-      throw AuthException(_errorMessage(response, 'hour is already booked'));
-    }
-  }
-
-  Future<void> repeatBooking({
-    required String accessToken,
-    required String startsAt,
-    required String endsAt,
-    String? centerId,
-  }) async {
-    final response = await _authed(
-      'POST',
-      '/v1/booking-series',
-      accessToken,
-      centerId: centerId,
-      body: {'starts_at': startsAt, 'ends_at': endsAt},
-    );
-    if (response.statusCode != 201) {
-      throw AuthException(_errorMessage(response, 'hour is already booked'));
-    }
-  }
-
-  Future<void> skipOccurrence({
-    required String accessToken,
-    required String seriesId,
-    required String occurrenceOn,
-    String? centerId,
-  }) async {
-    final response = await _authed(
-      'POST',
-      '/v1/booking-series/$seriesId/skip',
-      accessToken,
-      centerId: centerId,
-      body: {'occurrence_on': occurrenceOn},
-    );
-    if (response.statusCode != 204) {
-      throw AuthException(_errorMessage(response, 'check the hours'));
-    }
-  }
-
-  Future<void> decideBooking({
-    required String accessToken,
-    required String id,
-    required String action,
-    String? centerId,
-    String? branchId,
-  }) async {
-    final response = await _authed(
-      'POST',
-      '/v1/bookings/$id/$action',
+      method,
+      path,
       accessToken,
       centerId: centerId,
       branchId: branchId,
+      body: body,
     );
-    if (response.statusCode != 200) {
-      throw AuthException(_errorMessage(response, 'check the hours'));
+    if (response.statusCode >= 300) {
+      throw _failure(response, 'unexpected error');
     }
+    if (response.body.isEmpty) return const {};
+    return jsonDecode(response.body) as Map<String, dynamic>;
   }
 
-  Future<List<WeekBooking>> timetable({
-    required String accessToken,
-    required String from,
-    required String to,
-    String? centerId,
-    String? branchId,
+  Future<void> resetPassword({
+    required String token,
+    required String password,
   }) async {
-    final response = await _authed(
-      'GET',
-      '/v1/timetable?from=$from&to=$to',
-      accessToken,
-      centerId: centerId,
-      branchId: branchId,
-    );
-    if (response.statusCode != 200) {
-      throw AuthException(_errorMessage(response, 'unexpected error'));
-    }
-    final json = jsonDecode(response.body) as Map<String, dynamic>;
-    return [
-      for (final raw in json['sessions'] as List<dynamic>? ?? [])
-        WeekBooking.fromJson(raw as Map<String, dynamic>),
-    ];
-  }
-
-  Future<List<Notice>> notifications({
-    required String accessToken,
-    String? centerId,
-  }) async {
-    final response = await _authed(
-      'GET',
-      '/v1/notifications',
-      accessToken,
-      centerId: centerId,
-    );
-    if (response.statusCode != 200) {
-      throw const AuthException('unexpected error');
-    }
-    final json = jsonDecode(response.body) as Map<String, dynamic>;
-    return [
-      for (final raw in json['notifications'] as List<dynamic>? ?? [])
-        Notice.fromJson(raw as Map<String, dynamic>),
-    ];
-  }
-
-  Future<Notice> openNotification({
-    required String accessToken,
-    required String id,
-    String? centerId,
-  }) async {
-    final response = await _authed(
-      'POST',
-      '/v1/notifications/$id/read',
-      accessToken,
-      centerId: centerId,
-    );
-    if (response.statusCode != 200) {
-      throw const AuthException('unexpected error');
-    }
-    return Notice.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
-  }
-
-  Future<List<Movement>> exercises({required String accessToken}) async {
-    final response = await _authed('GET', '/v1/exercises', accessToken);
-    if (response.statusCode != 200) {
-      throw const AuthException('unexpected error');
-    }
-    final json = jsonDecode(response.body) as Map<String, dynamic>;
-    return [
-      for (final raw in json['exercises'] as List<dynamic>? ?? [])
-        Movement.fromJson(raw as Map<String, dynamic>),
-    ];
-  }
-
-  Future<List<AssignedClient>> trainerClients({
-    required String accessToken,
-    String? centerId,
-  }) async {
-    final response = await _authed(
-      'GET',
-      '/v1/solo-plans/clients',
-      accessToken,
-      centerId: centerId,
-    );
-    if (response.statusCode != 200) return const [];
-    final json = jsonDecode(response.body) as Map<String, dynamic>;
-    return [
-      for (final raw in json['clients'] as List<dynamic>? ?? [])
-        AssignedClient(
-          id: (raw as Map<String, dynamic>)['user_id'] as String? ?? '',
-          name: raw['display_name'] as String? ?? '',
-        ),
-    ];
-  }
-
-  Future<void> assignSolo({
-    required String accessToken,
-    required String clientId,
-    required String planDate,
-    required String slug,
-    String? centerId,
-  }) async {
-    final response = await _authed(
-      'POST',
-      '/v1/solo-plans',
-      accessToken,
-      centerId: centerId,
-      body: {
-        'client_user_id': clientId,
-        'plan_date': planDate,
-        'items': [
-          {'slug': slug, 'sets': 3, 'reps': 8, 'rest_seconds': 60},
-        ],
-      },
-    );
-    if (response.statusCode != 201) {
-      throw AuthException(_errorMessage(response, 'check the plan'));
-    }
-  }
-
-  Future<void> writeLog({
-    required String accessToken,
-    required String bookingId,
-    required String note,
-    required String exercise,
-    required int reps,
-    required String load,
-    String? centerId,
-  }) async {
-    final response = await _authed(
-      'PUT',
-      '/v1/bookings/$bookingId/log',
-      accessToken,
-      centerId: centerId,
-      body: {
-        'note': note,
-        'exercises': [
-          {
-            'name': exercise,
-            'sets': [
-              {'reps': reps, 'load': load, 'unit': 'kg'},
-            ],
-          },
-        ],
-      },
-    );
-    if (response.statusCode != 200) {
-      throw AuthException(_errorMessage(response, 'check the session'));
-    }
-  }
-
-  Future<SessionLogView> readLog({
-    required String accessToken,
-    required String bookingId,
-    String? centerId,
-  }) async {
-    final response = await _authed(
-      'GET',
-      '/v1/bookings/$bookingId/log',
-      accessToken,
-      centerId: centerId,
-    );
-    if (response.statusCode != 200) {
-      throw AuthException(_errorMessage(response, 'not found'));
-    }
-    return SessionLogView.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
-    );
-  }
-
-  Future<PeoplePage> people({
-    required String accessToken,
-    String? branchId,
-  }) async {
-    final response = await _authed(
-      'GET',
-      '/v1/people',
-      accessToken,
-      branchId: branchId,
-    );
-    if (response.statusCode != 200) {
-      throw const AuthException('unexpected error');
-    }
-    return PeoplePage.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
-    );
-  }
-
-  Future<String> invitePerson({
-    required String accessToken,
-    required String email,
-    required String role,
-    required String branchId,
-    String? headerBranchId,
-  }) async {
-    final response = await _authed(
-      'POST',
-      '/v1/invites',
-      accessToken,
-      branchId: headerBranchId,
-      body: {'email': email, 'role': role, 'branch_id': branchId},
-    );
-    if (response.statusCode != 201) {
-      throw AuthException(
-        _errorMessage(response, 'That person cannot be invited.'),
-      );
-    }
-    final json = jsonDecode(response.body) as Map<String, dynamic>;
-    return json['code'] as String? ?? '';
-  }
-
-  Future<void> assignTrainer({
-    required String accessToken,
-    required String clientUserId,
-    required String trainerUserId,
-    String? branchId,
-  }) async {
-    final response = await _authed(
-      'POST',
-      '/v1/assignments',
-      accessToken,
-      branchId: branchId,
-      body: {'client_user_id': clientUserId, 'trainer_user_id': trainerUserId},
-    );
+    final response = await _send('POST', '/v1/auth/password/reset', {
+      'token': token,
+      'password': password,
+    });
     if (response.statusCode != 204) {
-      throw AuthException(
-        _errorMessage(response, 'That PT is not at this branch.'),
-      );
-    }
-  }
-
-  Future<void> suspendPerson({
-    required String accessToken,
-    required String userId,
-    String? branchId,
-  }) {
-    return _personAction(accessToken, userId, 'suspend', branchId);
-  }
-
-  Future<void> restorePerson({
-    required String accessToken,
-    required String userId,
-    String? branchId,
-  }) {
-    return _personAction(accessToken, userId, 'restore', branchId);
-  }
-
-  Future<void> removePerson({
-    required String accessToken,
-    required String userId,
-    String? branchId,
-  }) async {
-    final response = await _authed(
-      'DELETE',
-      '/v1/people/$userId',
-      accessToken,
-      branchId: branchId,
-    );
-    if (response.statusCode != 204) {
-      throw const AuthException('That person cannot be removed.');
-    }
-  }
-
-  Future<void> replaceManagerBranches({
-    required String accessToken,
-    required String userId,
-    required List<String> branchIds,
-  }) async {
-    final response = await _authed(
-      'PATCH',
-      '/v1/people/$userId',
-      accessToken,
-      body: {'branch_ids': branchIds},
-    );
-    if (response.statusCode != 204) {
-      throw const AuthException('Those branches cannot be saved.');
-    }
-  }
-
-  Future<void> _personAction(
-    String accessToken,
-    String userId,
-    String action,
-    String? branchId,
-  ) async {
-    final response = await _authed(
-      'POST',
-      '/v1/people/$userId/$action',
-      accessToken,
-      branchId: branchId,
-    );
-    if (response.statusCode != 204) {
-      throw const AuthException('That change was not allowed.');
+      throw _failure(response, 'unexpected error');
     }
   }
 
@@ -801,12 +311,9 @@ class AuthApi {
   }
 
   Future<Profile> me(String accessToken) async {
-    final response = await _client.get(
-      Uri.parse('$baseUrl/v1/me'),
-      headers: {'Authorization': 'Bearer $accessToken'},
-    );
+    final response = await _authed('GET', '/v1/me', accessToken);
     if (response.statusCode == 401) {
-      throw const AuthException('unauthorized');
+      throw const AuthException('unauthorized', status: 401);
     }
     if (response.statusCode != 200) {
       throw const AuthException('unexpected error');
@@ -821,13 +328,14 @@ class AuthApi {
   ) async {
     final response = await _send(method, path, body);
     if (response.statusCode == 401) {
-      throw const AuthException('That email or password is not right.');
-    }
-    if (response.statusCode == 409) {
-      throw const AuthException('email already in use');
+      throw const AuthException(
+        'That email or password is not right.',
+        status: 401,
+        code: 'unauthorized',
+      );
     }
     if (response.statusCode != 200 && response.statusCode != 201) {
-      throw const AuthException('unexpected error');
+      throw _failure(response, 'unexpected error');
     }
     return AuthSession.fromJson(
       jsonDecode(response.body) as Map<String, dynamic>,
@@ -839,13 +347,17 @@ class AuthApi {
     String path,
     Map<String, Object> body,
   ) {
-    return _client.post(
-      Uri.parse('$baseUrl$path'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(body),
-    );
+    return _client
+        .post(
+          Uri.parse('$baseUrl$path'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode(body),
+        )
+        .timeout(_patience);
   }
 
+  /// Sends a signed-in request. An expired token is renewed once, and the
+  /// request is sent again. The API refused the first one before doing any work.
   Future<http.Response> _authed(
     String method,
     String path,
@@ -853,32 +365,46 @@ class AuthApi {
     String? branchId,
     String? centerId,
     Object? body,
-  }) {
-    final headers = {
-      'Authorization': 'Bearer $accessToken',
-      if (body != null) 'Content-Type': 'application/json',
-      if (centerId != null && centerId.isNotEmpty) 'X-Weekset-Center': centerId,
-      if (branchId != null && branchId.isNotEmpty) 'X-Weekset-Branch': branchId,
-    };
-    final uri = Uri.parse('$baseUrl$path');
-    return switch (method) {
-      'GET' => _client.get(uri, headers: headers),
-      'DELETE' => _client.delete(uri, headers: headers),
-      'PATCH' => _client.patch(uri, headers: headers, body: jsonEncode(body)),
-      'PUT' => _client.put(uri, headers: headers, body: jsonEncode(body)),
-      _ => _client.post(uri, headers: headers, body: jsonEncode(body)),
-    };
+  }) async {
+    Future<http.Response> send(String token) {
+      final headers = {
+        'Authorization': 'Bearer $token',
+        if (body != null) 'Content-Type': 'application/json',
+        if (centerId != null && centerId.isNotEmpty)
+          'X-Weekset-Center': centerId,
+        if (branchId != null && branchId.isNotEmpty)
+          'X-Weekset-Branch': branchId,
+      };
+      final uri = Uri.parse('$baseUrl$path');
+      final sent = switch (method) {
+        'GET' => _client.get(uri, headers: headers),
+        'DELETE' => _client.delete(uri, headers: headers),
+        'PATCH' => _client.patch(uri, headers: headers, body: jsonEncode(body)),
+        'PUT' => _client.put(uri, headers: headers, body: jsonEncode(body)),
+        _ => _client.post(uri, headers: headers, body: jsonEncode(body)),
+      };
+      return sent.timeout(_patience);
+    }
+
+    final response = await send(accessToken);
+    if (response.statusCode != 401) return response;
+    final renewed = await onExpired?.call(accessToken);
+    if (renewed == null) return response;
+    return send(renewed);
   }
 
-  String _errorMessage(http.Response response, String fallback) {
+  AuthException _failure(http.Response response, String fallback) {
+    var message = fallback;
+    var code = '';
     try {
       final json = jsonDecode(response.body) as Map<String, dynamic>;
       final error = json['error'] as Map<String, dynamic>?;
-      final message = error?['message'] as String?;
-      if (message != null && message.isNotEmpty) return message;
+      code = error?['code'] as String? ?? '';
+      final said = error?['message'] as String? ?? '';
+      if (said.isNotEmpty) message = said;
     } on Object {
       // The fallback is safe to show.
     }
-    return fallback;
+    return AuthException(message, status: response.statusCode, code: code);
   }
 }

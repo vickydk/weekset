@@ -5,13 +5,10 @@ import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'app_tab_bar.dart';
 import 'app_text_field.dart';
-import 'context_header.dart';
 import 'empty_state.dart';
 import 'locked_screen.dart';
-import 'option_switcher.dart';
 import 'primary_button.dart';
 import 'secondary_button.dart';
-import 'session_card.dart';
 import 'status_chip.dart';
 import 'suspended_screen.dart';
 import 'week_mark.dart';
@@ -37,24 +34,8 @@ WidgetbookFolder foundationsFolder() {
         useCases: [WidgetbookUseCase(name: 'all', builder: _chips)],
       ),
       WidgetbookComponent(
-        name: 'Session card',
-        useCases: [WidgetbookUseCase(name: 'confirmed', builder: _card)],
-      ),
-      WidgetbookComponent(
         name: 'Tab bar',
         useCases: [WidgetbookUseCase(name: 'today', builder: _tabs)],
-      ),
-      WidgetbookComponent(
-        name: 'Context header',
-        useCases: [WidgetbookUseCase(name: 'branch', builder: _header)],
-      ),
-      WidgetbookComponent(
-        name: 'Center switcher',
-        useCases: [WidgetbookUseCase(name: 'two centers', builder: _centers)],
-      ),
-      WidgetbookComponent(
-        name: 'Branch switcher',
-        useCases: [WidgetbookUseCase(name: 'two branches', builder: _branches)],
       ),
       WidgetbookComponent(
         name: 'Empty states',
@@ -68,9 +49,7 @@ WidgetbookFolder foundationsFolder() {
       ),
       WidgetbookComponent(
         name: 'Suspended screen',
-        useCases: [
-          WidgetbookUseCase(name: 'other center', builder: _suspended),
-        ],
+        useCases: [WidgetbookUseCase(name: 'default', builder: _suspended)],
       ),
       WidgetbookComponent(
         name: 'Week mark',
@@ -117,17 +96,9 @@ Widget _chips(BuildContext context) {
         StatusChip(status: SessionStatus.declined),
         StatusChip(status: SessionStatus.cancelled),
         StatusChip(status: SessionStatus.completed),
+        StatusChip(status: SessionStatus.lateCancelled),
+        StatusChip(status: SessionStatus.noShow),
       ],
-    ),
-  );
-}
-
-Widget _card(BuildContext context) {
-  return _pad(
-    const SessionCard(
-      time: '07:00–08:00',
-      title: 'Alex · Maya',
-      status: SessionStatus.confirmed,
     ),
   );
 }
@@ -140,49 +111,8 @@ Widget _tabs(BuildContext context) {
         AppTabBar(
           selectedIndex: 0,
           onSelected: (_) {},
-          items: const [
-            AppTab(label: 'Today', icon: Icons.home_outlined),
-            AppTab(label: 'Week', icon: Icons.calendar_today_outlined),
-            AppTab(label: 'History', icon: Icons.history),
-            AppTab(label: 'Profile', icon: Icons.person_outline),
-          ],
+          items: const ['Home', 'Schedule', 'History', 'Profile'],
         ),
-      ],
-    ),
-  );
-}
-
-Widget _header(BuildContext context) {
-  return _pad(
-    const ContextHeader(centerName: 'Harbor Club', branchName: 'Downtown'),
-  );
-}
-
-Widget _centers(BuildContext context) {
-  return _pad(
-    CenterSwitcher(
-      selectedId: 'harbor',
-      onSelected: (_) {},
-      centers: const [
-        SwitcherOption(
-          id: 'harbor',
-          title: 'Harbor Club',
-          subtitle: 'Downtown',
-        ),
-        SwitcherOption(id: 'north', title: 'North Gym', subtitle: 'Kemang'),
-      ],
-    ),
-  );
-}
-
-Widget _branches(BuildContext context) {
-  return _pad(
-    BranchSwitcher(
-      selectedId: 'downtown',
-      onSelected: (_) {},
-      branches: const [
-        SwitcherOption(id: 'downtown', title: 'Downtown'),
-        SwitcherOption(id: 'kemang', title: 'Kemang'),
       ],
     ),
   );
@@ -207,13 +137,7 @@ Widget _locked(BuildContext context) {
 }
 
 Widget _suspended(BuildContext context) {
-  return _phone(
-    SuspendedScreen(
-      centerName: 'Harbor Club',
-      onSignOut: () {},
-      onOpenOtherCenter: () {},
-    ),
-  );
+  return _phone(SuspendedScreen(centerName: 'Harbor Club', onSignOut: () {}));
 }
 
 Widget _mark(BuildContext context) {

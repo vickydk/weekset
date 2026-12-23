@@ -1,94 +1,132 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/widgets/locked_screen.dart';
+import '../../core/widgets/page_frame.dart';
+import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/suspended_screen.dart';
 import '../../core/widgets/week_mark.dart';
 import '../center/center_register_screen.dart';
-import '../people/people_screen.dart';
-import '../shell/role_shell.dart';
-
-export '../shell/role_shell.dart' show RoleShell;
+import '../trainer/presentation/trainer_register_screen.dart';
+import 'join_screens.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
 import 'reset_screen.dart';
 import 'session_controller.dart';
 import 'welcome_screen.dart';
 
-enum _Step { welcome, login, reset, choices, account, center, code }
-
-/// Chooses welcome, locked, suspended, or the role shell from /v1/me.
+/// Chooses welcome, an invite, locked, suspended, or the app from /v1/me.
 class AuthGate extends StatefulWidget {
-  const AuthGate({required this.session, super.key});
+  const AuthGate({required this.session, required this.shell, super.key});
 
   final SessionController session;
+
+  /// The signed-in app.
+  final WidgetBuilder shell;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
 }
 
 class _AuthGateState extends State<AuthGate> {
-  _Step _step = _Step.welcome;
-  AccountChoice? _choice;
+  late Gate _gate = widget.session.gate;
+  late String? _invite = widget.session.invite;
+
+  SessionController get _session => widget.session;
+
+  @override
+  void initState() {
+    super.initState();
+    _session.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    _session.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    if (!mounted) return;
+    if (_gate != _session.gate || _invite != _session.invite) {
+      // Pages of the old state do not stay on top of the new one.
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
+    setState(() {
+      _gate = _session.gate;
+      _invite = _session.invite;
+    });
+  }
+
+  void _logIn() => open<void>(
+    context,
+    LoginScreen(
+      session: _session,
+      onForgot: () =>
+          open<void>(context, ResetPasswordScreen(api: _session.api)),
+    ),
+  );
+
+  void _code() => open<void>(context, CodeScreen(session: _session));
+
+  void _register() => open<void>(
+    context,
+    RegisterChoiceScreen(
+      onChoice: (choice) => open<void>(context, switch (choice) {
+        AccountChoice.soloTrainer => TrainerRegisterScreen(
+          session: _session,
+          onLogIn: _logIn,
+        ),
+        AccountChoice.center => CenterRegisterScreen(session: _session),
+        _ => RegisterAccountScreen(choice: choice, session: _session),
+      }),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: widget.session,
-      builder: (context, _) {
-        final session = widget.session;
-        if (session.gate == Gate.loading) {
-          return const Scaffold(body: Center(child: WeekMark()));
-        }
-        if (session.gate == Gate.locked) {
-          if (_step == _Step.code) {
-            return AcceptCodeScreen(session: session);
-          }
-          return LockedScreen(
-            onHaveCode: () => setState(() => _step = _Step.code),
-            onSignOut: () {
-              setState(() => _step = _Step.welcome);
-              session.signOut();
-            },
-          );
-        }
-        if (session.gate == Gate.suspended) {
-          return SuspendedScreen(
-            centerName: session.profile?.memberships.first.centerName ?? '',
-            onSignOut: session.signOut,
-          );
-        }
-        if (session.gate == Gate.shell) {
-          return RoleShell(session: session);
-        }
-        return switch (_step) {
-          _Step.welcome => WelcomeScreen(
-            onLogIn: () => setState(() => _step = _Step.login),
-            onCreateAccount: () => setState(() => _step = _Step.choices),
-          ),
-          _Step.login => LoginScreen(
-            session: session,
-            onBack: () => setState(() => _step = _Step.welcome),
-            onForgot: () => setState(() => _step = _Step.reset),
-          ),
-          _Step.reset => ResetPasswordScreen(
-            api: session.api,
-            onBack: () => setState(() => _step = _Step.login),
-          ),
-          _Step.choices => RegisterChoiceScreen(
-            onBack: () => setState(() => _step = _Step.welcome),
-            onChoice: (choice) => setState(() {
-              _choice = choice;
-              _step = choice.type == 'center' ? _Step.center : _Step.account;
-            }),
-          ),
-          _Step.account => RegisterAccountScreen(
-            choice: _choice!,
-            session: session,
-          ),
-          _Step.center => CenterRegisterScreen(session: session),
-          _Step.code => AcceptCodeScreen(session: session),
-        };
-      },
+    if (_gate == Gate.loading) {
+      return const Scaffold(body: Center(child: WeekMark()));
+    }
+    if (_gate == Gate.offline) return OfflineScreen(onRetry: _session.restore);
+    final invite = _invite;
+    if (invite != null) {
+      return JoinTrainerPage(
+        key: ValueKey(invite),
+        session: _session,
+        token: invite,
+        onLogIn: _logIn,
+        onHaveCode: _code,
+      );
+    }
+    return switch (_gate) {
+      Gate.locked => LockedScreen(
+        onHaveCode: _code,
+        onSignOut: _session.signOut,
+      ),
+      Gate.suspended => SuspendedScreen(
+        centerName: _session.profile?.memberships.first.centerName ?? '',
+        onSignOut: _session.signOut,
+      ),
+      Gate.shell => widget.shell(context),
+      _ => WelcomeScreen(onLogIn: _logIn, onCreateAccount: _register),
+    };
+  }
+}
+
+/// The API did not answer at start. The session is kept.
+class OfflineScreen extends StatelessWidget {
+  const OfflineScreen({required this.onRetry, super.key});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return PageFrame(
+      title: l10n.noConnection,
+      lead: l10n.noConnectionLead,
+      actions: [PrimaryButton(label: l10n.tryAgain, onPressed: onRetry)],
     );
   }
 }

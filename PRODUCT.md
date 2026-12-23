@@ -13,30 +13,31 @@ animations, and system text scaling.
 
 ## Users
 
-Weekset serves one fitness center: many trainers (PTs), many clients, and a
-client has exactly one trainer. The center grants roles.
+Weekset serves a trainer and their clients. A trainer can start alone, in a workspace
+they own, or belong to a fitness center with many trainers, where the center grants
+roles. At one center a client has exactly one trainer.
 
-- **PT (primary).** The trainer on the gym floor, between or right after
+- **Trainer (primary).** On the gym floor, between or right after
   sessions. Their job is to publish open hours, confirm or decline requests,
   and write the session record (note, sets, load) quickly. When roles
-  conflict, design favors the PT's moment.
+  conflict, design favors the trainer's moment.
 - **Client.** Checks their week, requests an open hour (once or repeated for
   eight weeks, skipping a date), reads their own session log, and follows a
-  solo day the PT assigned.
+  solo day the trainer assigned.
 - **Manager and center super admin.** Setup roles: branches, invites, people,
-  assigning a PT to a client. Operational tools, used less often.
+  assigning a trainer to a client. Operational tools, used less often.
 
 ## Product Purpose
 
 Weekset is the shared week between a trainer and a client, and first of all
 the trainer's record of every session. Scheduling exists to produce that
 record: each finished hour carries its note, sets, and load, which the client
-can read but never edit. Success is a PT who logs every session without
+can read but never edit. Success is a trainer who logs every session without
 friction and a client who can see what they did and what comes next.
 
 ## Positioning
 
-Not a class marketplace or booking app. Weekset is the record a PT keeps of
+Not a class marketplace or booking app. Weekset is the record a trainer keeps of
 one client's training, inside one center, with the week built around it.
 Workout notes stay between the client and their trainer; the branch
 timetable shows hours without the workout note.
@@ -45,22 +46,32 @@ timetable shows hours without the workout note.
 
 - Used on phones on the gym floor, often one-handed, between sets or
   sessions.
-- Access is by invite code only; there is no menu until a manager or the
-  center sends one. Codes work once, for seven days.
-- Notifications stay in the app (schedule updates open the session they
-  belong to).
-- A center can have several branches; a PT belongs to a branch.
+- A trainer without a center registers and lands on Today. A client joins with an
+  invite from their trainer, a manager, or the center, and has no menu before that.
+  Invites work once, for seven days.
+- Access also comes from a trainer's invite, not only from a center.
+- Reminders one day and two hours before a session come from the client's
+  phone. Push alerts for schedule changes need Firebase, and Firebase is used
+  for nothing else. A locked phone shows only the hour and the trainer's name.
+- A center can have several branches; a trainer belongs to a branch.
 
 ## Capabilities and Constraints
 
 - Phase 1: access (email and password, invites, roles), the shared week
   (open/closed hours, requests, fixed week), the session log, and the solo
   day (one of twelve movements, played as a silent loop).
+- Phase 2: session balance and the cancellation rule, reminders, moving one
+  date, goal and limits, exercise progress, the solo log, a trainer who covers
+  a session, and the manager's weekly summary.
+- Clients and trainers read the app in Bahasa Indonesia or English. Manager
+  and center pages are in English.
+- A session log and a solo day are kept on the phone first and sent when
+  there is a signal.
 - Three navigation shells: client, trainer, center. One theme.
 - Flutter, Android and iOS only. No web or desktop.
 - Later phases, out of scope now: payments, chat, body metrics, wearables, a
   second center.
-- Terminology: PT, client, manager, center, branch, open hour, closed hour,
+- Terminology: trainer (never "PT"), client, manager, center, branch, open hour, closed hour,
   request, fixed week, session, session log, note, sets, load, solo day,
   movement, invite code.
 
@@ -85,7 +96,7 @@ timetable shows hours without the workout note.
 ## Product Principles
 
 1. The session record is the product; every flow should make logging it
-   faster for the PT.
+   faster for the trainer.
 2. Private by default: notes stay between one client and one trainer.
 3. Read-only where it should be: the client reads the record, never edits it.
 4. Nothing appears before access is granted; locked states say why plainly.
