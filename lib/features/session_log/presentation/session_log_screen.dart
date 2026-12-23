@@ -390,16 +390,20 @@ class _ExerciseCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              TextButton(onPressed: onAddSet, child: const Text('Add set')),
-              TextButton(
-                onPressed: onRemove,
-                style: TextButton.styleFrom(foregroundColor: AppColors.clay),
-                child: const Text('Remove exercise'),
-              ),
-            ],
+          // Wraps on a narrow phone or with large text.
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                TextButton(onPressed: onAddSet, child: const Text('Add set')),
+                TextButton(
+                  onPressed: onRemove,
+                  style: TextButton.styleFrom(foregroundColor: AppColors.clay),
+                  child: const Text('Remove exercise'),
+                ),
+              ],
+            ),
           ),
         ],
       ),

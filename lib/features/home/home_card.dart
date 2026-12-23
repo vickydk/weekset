@@ -347,7 +347,7 @@ class _RequestRow extends StatelessWidget {
             style: const TextStyle(color: AppColors.muted, fontSize: 14),
           ),
           if (onDecide != null)
-            Row(
+            Wrap(
               children: [
                 TextButton(
                   onPressed: () => onDecide!(request, 'confirm'),

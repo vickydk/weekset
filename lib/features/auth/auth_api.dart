@@ -672,7 +672,7 @@ class AuthApi {
       body: {
         'note': note,
         'exercises': [for (final exercise in exercises) exercise.toJson()],
-        if (seen != null) 'expected_updated_at': seen,
+        'expected_updated_at': ?seen,
       },
     );
     if (response.statusCode != 200) {

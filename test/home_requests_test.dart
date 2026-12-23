@@ -17,7 +17,10 @@ void main() {
     expect(SessionStatus.fromApi('something_new'), SessionStatus.unknown);
   });
 
-  testWidgets('a fixed week is one decision', (tester) async {
+  testWidgets('a fixed week is one decision on a phone', (tester) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final card = HomeCard.fromJson({
       'question': 'Who needs me today?',
       'requests': [
