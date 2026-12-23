@@ -96,7 +96,8 @@ void main() {
     await _tap(tester, find.text('Cancel request'));
     await _tap(tester, find.widgetWithText(FilledButton, 'Cancel request'));
     expect(server.posts, ['/v1/bookings/b1/cancel']);
-    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('Cancelled'), findsNothing);
+    expect(find.text('No open hours'), findsOneWidget);
     expect(find.text('Cancel request'), findsNothing);
   });
 

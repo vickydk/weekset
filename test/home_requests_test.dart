@@ -42,6 +42,12 @@ void main() {
           'status': 'requested',
         },
         {
+          'id': 'x1',
+          'time': '06:30',
+          'client_name': 'Nia',
+          'status': 'cancelled',
+        },
+        {
           'id': 'c1',
           'time': '07:00',
           'client_name': 'Sam',
@@ -73,6 +79,7 @@ void main() {
     );
     expect(find.text('2 dates, Fri 25 Dec to Fri 1 Jan'), findsOneWidget);
     expect(find.text('Requested'), findsOneWidget);
+    expect(find.text('Nia'), findsNothing);
     expect(find.text('Write the log'), findsOneWidget);
     expect(find.text('Edit the log'), findsOneWidget);
     await tester.tap(find.text('Confirm all'));

@@ -81,7 +81,12 @@ class ClientWeek extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (open.isEmpty && bookings.isEmpty) {
+    // A cancelled session needs nothing more from the client.
+    final shown = [
+      for (final booking in bookings)
+        if (booking.status != SessionStatus.cancelled) booking,
+    ];
+    if (open.isEmpty && shown.isEmpty) {
       return const EmptyState(
         title: 'No open hours',
         message: 'When your PT publishes an hour, it shows up here.',
@@ -90,7 +95,7 @@ class ClientWeek extends StatelessWidget {
     return ListView(
       children: [
         // What the client has comes before what they could still request.
-        for (final booking in bookings)
+        for (final booking in shown)
           if (booking.isOpen) _booking(booking),
         for (final hour in open)
           Padding(
@@ -143,7 +148,7 @@ class ClientWeek extends StatelessWidget {
               ),
             ),
           ),
-        for (final booking in bookings)
+        for (final booking in shown)
           if (!booking.isOpen) _booking(booking),
       ],
     );

@@ -214,13 +214,15 @@ class HomeDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final requests = card.requests ?? const <HomeRequest>[];
-    // A waiting hour is already listed as a request.
-    final sessions = card.requests == null
-        ? card.sessions
-        : [
-            for (final session in card.sessions)
-              if (session.status != SessionStatus.requested) session,
-          ];
+    // A waiting hour is already listed as a request, and a cancelled one is not
+    // part of the day.
+    final sessions = [
+      for (final session in card.sessions)
+        if (session.status != SessionStatus.cancelled &&
+            (card.requests == null ||
+                session.status != SessionStatus.requested))
+          session,
+    ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
       children: [
