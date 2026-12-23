@@ -554,6 +554,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Sesi ini tidak dihitung, jadi tidak ada yang perlu dihapus.';
 
   @override
+  String get errAccountNotWaiting =>
+      'Belum ada akun dengan email ini yang bisa bergabung dengan peran ini. Minta orangnya mendaftar dulu.';
+
+  @override
   String get errChanged => 'Ini sudah berubah. Periksa lagi.';
 
   @override

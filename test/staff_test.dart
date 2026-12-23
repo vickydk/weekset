@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:weekset/core/l10n/l10n.dart';
 import 'package:weekset/features/auth/auth_api.dart';
 import 'package:weekset/features/home/home.dart';
 import 'package:weekset/features/manager/people.dart';
 import 'package:weekset/features/manager/removal.dart';
 import 'package:weekset/features/manager/timetable.dart';
+import 'package:weekset/features/manager/today.dart';
 import 'package:weekset/features/manager/weekly.dart';
 import 'package:weekset/widgetbook/sample_club.dart';
 
@@ -137,5 +139,63 @@ void main() {
     );
     await tester.tapText('Remove from Harbor Club');
     expect(find.textContaining('still has sessions'), findsOneWidget);
+  });
+
+  testWidgets('the center is told which branch has no manager', (tester) async {
+    await openPage(
+      tester,
+      tabPage(
+        StaffToday(
+          desk: sampleDesk(
+            'center_admin',
+            club: SampleClub(
+              answers: {
+                'GET /v1/home': {
+                  'empty_code': 'branch_without_manager',
+                  'sessions': [bookingJson('now', day: 23)],
+                  'branches': [
+                    {'name': 'Downtown', 'has_manager': true},
+                    {
+                      'name': 'Hilltop',
+                      'has_manager': false,
+                      'sessions_today': 1,
+                    },
+                  ],
+                },
+              },
+            ),
+          ),
+          onPeople: () {},
+        ),
+      ),
+    );
+    expect(find.text('Invite a manager for Hilltop.'), findsOneWidget);
+    expect(find.text('1 session · no manager'), findsOneWidget);
+    expect(find.text('Invite a manager'), findsOneWidget);
+  });
+
+  testWidgets('removing a trainer opens with what they still hold', (
+    tester,
+  ) async {
+    await openPage(
+      tester,
+      RemoveTrainerPage(
+        desk: sampleDesk('manager'),
+        person: people.people.firstWhere((row) => row.role == 'trainer'),
+        page: people,
+      ),
+    );
+    expect(find.textContaining('3 sessions'), findsOneWidget);
+    expect(find.textContaining('1 cover session'), findsOneWidget);
+  });
+
+  test('an invite for somebody without an account says what to do', () {
+    const error = AuthException(
+      'account is not waiting as a client',
+      status: 409,
+      code: 'account_not_waiting',
+    );
+    final words = errorText(lookupAppLocalizations(const Locale('en')), error);
+    expect(words, contains('register first'));
   });
 }

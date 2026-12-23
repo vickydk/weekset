@@ -408,6 +408,7 @@
   "errCannotCancel": "This session cannot be cancelled anymore.",
   "errCannotMove": "This session cannot move. Pick another hour.",
   "errCannotWaive": "This session does not count, so there is nothing to waive.",
+  "errAccountNotWaiting": "No account with this email can join in this role. Ask the person to register first.",
   "errChanged": "This changed meanwhile. Check it again.",
   "errCheckFields": "Something is not filled in right. Check it and try again.",
   "errChoiceMissing": "A client still needs a decision.",

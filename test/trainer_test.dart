@@ -430,7 +430,8 @@ void main() {
   testWidgets('a move that was asked late says so to the trainer', (
     tester,
   ) async {
-    const late = 'Asked after your cancel limit. Moving it does not use a session.';
+    const late =
+        'Asked after your cancel limit. Moving it does not use a session.';
     final desk = sampleDesk('trainer');
     await openPage(
       tester,

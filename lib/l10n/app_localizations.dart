@@ -1004,6 +1004,12 @@ abstract class AppLocalizations {
   /// **'This session does not count, so there is nothing to waive.'**
   String get errCannotWaive;
 
+  /// No description provided for @errAccountNotWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'No account with this email can join in this role. Ask the person to register first.'**
+  String get errAccountNotWaiting;
+
   /// No description provided for @errChanged.
   ///
   /// In en, this message translates to:

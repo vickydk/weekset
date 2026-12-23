@@ -19,12 +19,14 @@ class BranchToday {
     this.sessions = 0,
     this.waiting = 0,
     this.withoutTrainer = 0,
+    this.hasManager = true,
   });
 
   final String name;
   final int sessions;
   final int waiting;
   final int withoutTrainer;
+  final bool hasManager;
 }
 
 /// One hour, one fixed week, or a move that waits for the trainer.
@@ -135,8 +137,9 @@ class Home {
       soloFinished: solo['finished'] as bool? ?? false,
       sessions: [
         for (final row in rowsOf(json, 'sessions'))
-          // A cancelled session is not part of the day.
-          if (row['status'] != 'cancelled') HomeSession.fromJson(row),
+          // A cancelled or declined session is not part of the day.
+          if (row['status'] != 'cancelled' && row['status'] != 'declined')
+            HomeSession.fromJson(row),
       ],
       requests: [
         for (final row in rowsOf(json, 'requests')) HomeRequest.fromJson(row),
@@ -160,6 +163,7 @@ class Home {
             sessions: row['sessions_today'] as int? ?? 0,
             waiting: row['requests_waiting'] as int? ?? 0,
             withoutTrainer: row['clients_without_pt'] as int? ?? 0,
+            hasManager: row['has_manager'] as bool? ?? true,
           ),
       ],
     );

@@ -573,8 +573,12 @@ final _club = <String, Object>{
   'POST /v1/invites': {'code': '1f2e3d4c5b6a7980'},
   'GET /v1/people/[^/]+/removal-check': {
     'display_name': 'Jon Park',
-    'sessions': 3,
-    'covers': 1,
+    'sessions': [
+      bookingJson('eva-1', day: 24, client: 'Eva Stone', trainer: 'Jon Park'),
+      bookingJson('eva-2', day: 31, client: 'Eva Stone', trainer: 'Jon Park'),
+      bookingJson('leo-1', day: 25, client: 'Leo Grant', trainer: 'Jon Park'),
+    ],
+    'covers': [bookingJson('cover-1', day: 26, trainer: 'Jon Park')],
     'clients': [
       {
         'user_id': 'eva',
