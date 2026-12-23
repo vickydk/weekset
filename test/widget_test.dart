@@ -96,6 +96,8 @@ void main() {
               StatusChip(status: SessionStatus.declined),
               StatusChip(status: SessionStatus.cancelled),
               StatusChip(status: SessionStatus.completed),
+              StatusChip(status: SessionStatus.lateCancelled),
+              StatusChip(status: SessionStatus.noShow),
             ],
           ),
         ),
@@ -104,6 +106,8 @@ void main() {
     expect(find.text('Requested'), findsOneWidget);
     expect(find.text('Confirmed'), findsOneWidget);
     expect(find.text('Declined'), findsOneWidget);
+    expect(find.text('Late cancel'), findsOneWidget);
+    expect(find.text('No-show'), findsOneWidget);
     expect(find.text('Cancelled'), findsOneWidget);
     expect(find.text('Completed'), findsOneWidget);
   });

@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../home/home_card.dart';
 import '../schedule/availability_week.dart';
 import '../schedule/client_week.dart';
+import '../schedule/history_page.dart';
 import '../schedule/inbox.dart';
 import '../schedule/session_log.dart';
 import '../exercise/exercise_library.dart';
@@ -118,8 +119,11 @@ class AuthSession {
 }
 
 class AuthException implements Exception {
-  const AuthException(this.message);
+  const AuthException(this.message, {this.status});
   final String message;
+
+  /// The HTTP status, when the API answered.
+  final int? status;
 }
 
 class PersonRow {
@@ -211,6 +215,10 @@ class AuthApi {
   final http.Client _client;
   final String baseUrl;
 
+  /// Called when a signed-in request gets 401. Returns a new access token, or
+  /// null when the person has to log in again.
+  Future<String?> Function(String expired)? onExpired;
+
   Future<AuthSession> register({
     required String email,
     required String password,
@@ -247,13 +255,11 @@ class AuthApi {
     required String accessToken,
     required String name,
   }) async {
-    final response = await _client.post(
-      Uri.parse('$baseUrl/v1/branches'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $accessToken',
-      },
-      body: jsonEncode({'name': name}),
+    final response = await _authed(
+      'POST',
+      '/v1/branches',
+      accessToken,
+      body: {'name': name},
     );
     if (response.statusCode != 201) {
       throw const AuthException('unexpected error');
@@ -266,17 +272,11 @@ class AuthApi {
     required String email,
     required List<String> branchIds,
   }) async {
-    final response = await _client.post(
-      Uri.parse('$baseUrl/v1/invites'),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $accessToken',
-      },
-      body: jsonEncode({
-        'email': email,
-        'role': 'manager',
-        'branch_ids': branchIds,
-      }),
+    final response = await _authed(
+      'POST',
+      '/v1/invites',
+      accessToken,
+      body: {'email': email, 'role': 'manager', 'branch_ids': branchIds},
     );
     if (response.statusCode != 201) {
       throw const AuthException('That person cannot be invited.');
@@ -480,8 +480,59 @@ class AuthApi {
       branchId: branchId,
     );
     if (response.statusCode != 200) {
-      throw AuthException(_errorMessage(response, 'check the hours'));
+      throw AuthException(
+        _errorMessage(response, 'check the hours'),
+        status: response.statusCode,
+      );
     }
+  }
+
+  /// Confirms or declines every waiting date of a fixed week.
+  Future<void> decideSeries({
+    required String accessToken,
+    required String seriesId,
+    required String action,
+    String? centerId,
+  }) async {
+    final response = await _authed(
+      'POST',
+      '/v1/booking-series/$seriesId/$action',
+      accessToken,
+      centerId: centerId,
+    );
+    if (response.statusCode != 200) {
+      throw AuthException(
+        _errorMessage(response, 'check the hours'),
+        status: response.statusCode,
+      );
+    }
+  }
+
+  /// Finished sessions, newest first. Pass [HistoryPage.nextBefore] as
+  /// [before] for the next page.
+  Future<HistoryPage> history({
+    required String accessToken,
+    String before = '',
+    String? centerId,
+  }) async {
+    final query = before.isEmpty
+        ? ''
+        : '?before=${Uri.encodeQueryComponent(before)}';
+    final response = await _authed(
+      'GET',
+      '/v1/history$query',
+      accessToken,
+      centerId: centerId,
+    );
+    if (response.statusCode != 200) {
+      throw AuthException(
+        _errorMessage(response, 'unexpected error'),
+        status: response.statusCode,
+      );
+    }
+    return HistoryPage.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
   }
 
   Future<List<WeekBooking>> timetable({
@@ -603,13 +654,14 @@ class AuthApi {
     }
   }
 
+  /// [seen] is the `updated_at` of the log being edited. A first log leaves it
+  /// out. The API refuses a save that would replace a newer log.
   Future<void> writeLog({
     required String accessToken,
     required String bookingId,
     required String note,
-    required String exercise,
-    required int reps,
-    required String load,
+    required List<LogExercise> exercises,
+    String? seen,
     String? centerId,
   }) async {
     final response = await _authed(
@@ -619,18 +671,15 @@ class AuthApi {
       centerId: centerId,
       body: {
         'note': note,
-        'exercises': [
-          {
-            'name': exercise,
-            'sets': [
-              {'reps': reps, 'load': load, 'unit': 'kg'},
-            ],
-          },
-        ],
+        'exercises': [for (final exercise in exercises) exercise.toJson()],
+        if (seen != null) 'expected_updated_at': seen,
       },
     );
     if (response.statusCode != 200) {
-      throw AuthException(_errorMessage(response, 'check the session'));
+      throw AuthException(
+        _errorMessage(response, 'check the session'),
+        status: response.statusCode,
+      );
     }
   }
 
@@ -801,12 +850,9 @@ class AuthApi {
   }
 
   Future<Profile> me(String accessToken) async {
-    final response = await _client.get(
-      Uri.parse('$baseUrl/v1/me'),
-      headers: {'Authorization': 'Bearer $accessToken'},
-    );
+    final response = await _authed('GET', '/v1/me', accessToken);
     if (response.statusCode == 401) {
-      throw const AuthException('unauthorized');
+      throw const AuthException('unauthorized', status: 401);
     }
     if (response.statusCode != 200) {
       throw const AuthException('unexpected error');
@@ -821,7 +867,10 @@ class AuthApi {
   ) async {
     final response = await _send(method, path, body);
     if (response.statusCode == 401) {
-      throw const AuthException('That email or password is not right.');
+      throw const AuthException(
+        'That email or password is not right.',
+        status: 401,
+      );
     }
     if (response.statusCode == 409) {
       throw const AuthException('email already in use');
@@ -846,6 +895,8 @@ class AuthApi {
     );
   }
 
+  /// Sends a signed-in request. An expired token is renewed once, and the
+  /// request is sent again. The API refused the first one before doing any work.
   Future<http.Response> _authed(
     String method,
     String path,
@@ -853,21 +904,31 @@ class AuthApi {
     String? branchId,
     String? centerId,
     Object? body,
-  }) {
-    final headers = {
-      'Authorization': 'Bearer $accessToken',
-      if (body != null) 'Content-Type': 'application/json',
-      if (centerId != null && centerId.isNotEmpty) 'X-Weekset-Center': centerId,
-      if (branchId != null && branchId.isNotEmpty) 'X-Weekset-Branch': branchId,
-    };
-    final uri = Uri.parse('$baseUrl$path');
-    return switch (method) {
-      'GET' => _client.get(uri, headers: headers),
-      'DELETE' => _client.delete(uri, headers: headers),
-      'PATCH' => _client.patch(uri, headers: headers, body: jsonEncode(body)),
-      'PUT' => _client.put(uri, headers: headers, body: jsonEncode(body)),
-      _ => _client.post(uri, headers: headers, body: jsonEncode(body)),
-    };
+  }) async {
+    Future<http.Response> send(String token) {
+      final headers = {
+        'Authorization': 'Bearer $token',
+        if (body != null) 'Content-Type': 'application/json',
+        if (centerId != null && centerId.isNotEmpty)
+          'X-Weekset-Center': centerId,
+        if (branchId != null && branchId.isNotEmpty)
+          'X-Weekset-Branch': branchId,
+      };
+      final uri = Uri.parse('$baseUrl$path');
+      return switch (method) {
+        'GET' => _client.get(uri, headers: headers),
+        'DELETE' => _client.delete(uri, headers: headers),
+        'PATCH' => _client.patch(uri, headers: headers, body: jsonEncode(body)),
+        'PUT' => _client.put(uri, headers: headers, body: jsonEncode(body)),
+        _ => _client.post(uri, headers: headers, body: jsonEncode(body)),
+      };
+    }
+
+    final response = await send(accessToken);
+    if (response.statusCode != 401) return response;
+    final renewed = await onExpired?.call(accessToken);
+    if (renewed == null) return response;
+    return send(renewed);
   }
 
   String _errorMessage(http.Response response, String fallback) {

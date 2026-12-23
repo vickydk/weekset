@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/format/dates.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/primary_button.dart';
@@ -16,6 +17,7 @@ class HomeCard {
     this.branchName = '',
     this.sessions = const [],
     this.attention = const [],
+    this.requests,
     this.solo,
   });
 
@@ -27,10 +29,16 @@ class HomeCard {
   final String primaryAction;
   final List<HomeSession> sessions;
   final List<String> attention;
+
+  /// Hours that wait for this PT, on any day ahead. Null for other roles.
+  final List<HomeRequest>? requests;
   final SoloDay? solo;
 
   bool get isEmpty =>
-      sessions.isEmpty && attention.isEmpty && emptyTitle.isNotEmpty;
+      sessions.isEmpty &&
+      attention.isEmpty &&
+      (requests ?? const []).isEmpty &&
+      emptyTitle.isNotEmpty;
 
   factory HomeCard.fromJson(Map<String, dynamic> json) {
     final sessions = json['sessions'] as List<dynamic>? ?? const [];
@@ -49,6 +57,12 @@ class HomeCard {
           .map((row) => (row as Map<String, dynamic>)['label'] as String? ?? '')
           .where((label) => label.isNotEmpty)
           .toList(),
+      requests: json['requests'] is List<dynamic>
+          ? [
+              for (final row in json['requests'] as List<dynamic>)
+                HomeRequest.fromJson(row as Map<String, dynamic>),
+            ]
+          : null,
       solo: json['solo'] is Map<String, dynamic>
           ? SoloDay.fromJson(json['solo'] as Map<String, dynamic>)
           : null,
@@ -112,34 +126,73 @@ class SoloDay {
   }
 }
 
+/// An hour a client asked for. A fixed week is one request with every date.
+class HomeRequest {
+  const HomeRequest({
+    required this.id,
+    required this.title,
+    required this.time,
+    required this.days,
+    this.seriesId = '',
+  });
+
+  final String id;
+  final String seriesId;
+  final String title;
+  final String time;
+  final List<String> days;
+
+  bool get isFixedWeek => seriesId.isNotEmpty;
+
+  String get when => days.length < 2
+      ? days.join()
+      : '${days.length} dates, ${days.first} to ${days.last}';
+
+  factory HomeRequest.fromJson(Map<String, dynamic> json) {
+    final dates = [
+      for (final row in json['dates'] as List<dynamic>? ?? const [])
+        row as Map<String, dynamic>,
+    ];
+    return HomeRequest(
+      id: json['id'] as String? ?? '',
+      seriesId: json['series_id'] as String? ?? '',
+      title: json['client_name'] as String? ?? '',
+      time: dates.isEmpty ? '' : dates.first['time'] as String? ?? '',
+      days: [
+        for (final date in dates)
+          dayLabel(DateTime.tryParse(date['day'] as String? ?? '')),
+      ],
+    );
+  }
+}
+
 class HomeSession {
   const HomeSession({
     required this.time,
     required this.title,
     required this.status,
     this.id = '',
+    this.hasLog = false,
   });
 
   final String id;
   final String time;
   final String title;
   final SessionStatus status;
+  final bool hasLog;
+
+  bool get canWriteLog => status == SessionStatus.confirmed && !hasLog;
+  bool get canEditLog => status == SessionStatus.completed && hasLog;
 
   factory HomeSession.fromJson(Map<String, dynamic> json) {
-    final status = switch (json['status'] as String? ?? '') {
-      'confirmed' => SessionStatus.confirmed,
-      'completed' => SessionStatus.completed,
-      'declined' => SessionStatus.declined,
-      'cancelled' => SessionStatus.cancelled,
-      _ => SessionStatus.requested,
-    };
     final client = json['client_name'] as String? ?? '';
     final trainer = json['trainer_name'] as String? ?? '';
     return HomeSession(
       id: json['id'] as String? ?? '',
       time: json['time'] as String? ?? '',
       title: client.isEmpty ? trainer : client,
-      status: status,
+      status: SessionStatus.fromApi(json['status'] as String?),
+      hasLog: json['has_log'] as bool? ?? false,
     );
   }
 }
@@ -155,11 +208,19 @@ class HomeDashboard extends StatelessWidget {
 
   final HomeCard card;
   final VoidCallback onPrimary;
-  final void Function(HomeSession session, String action)? onDecide;
+  final void Function(HomeRequest request, String action)? onDecide;
   final ValueChanged<HomeSession>? onLog;
 
   @override
   Widget build(BuildContext context) {
+    final requests = card.requests ?? const <HomeRequest>[];
+    // A waiting hour is already listed as a request.
+    final sessions = card.requests == null
+        ? card.sessions
+        : [
+            for (final session in card.sessions)
+              if (session.status != SessionStatus.requested) session,
+          ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
       children: [
@@ -196,9 +257,11 @@ class HomeDashboard extends StatelessWidget {
                 style: const TextStyle(color: AppColors.paper, fontSize: 16),
               ),
             ),
-        if (card.sessions.isEmpty && card.emptyTitle.isNotEmpty)
+        for (final request in requests)
+          _RequestRow(request: request, onDecide: onDecide),
+        if (sessions.isEmpty && requests.isEmpty && card.emptyTitle.isNotEmpty)
           EmptyState(title: card.emptyTitle, message: card.emptyMessage),
-        for (final session in card.sessions)
+        for (final session in sessions)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Column(
@@ -227,27 +290,13 @@ class HomeDashboard extends StatelessWidget {
                     StatusChip(status: session.status),
                   ],
                 ),
-                if (onDecide != null &&
-                    session.status == SessionStatus.requested)
-                  Row(
-                    children: [
-                      TextButton(
-                        onPressed: () => onDecide!(session, 'confirm'),
-                        child: const Text('Confirm'),
-                      ),
-                      TextButton(
-                        onPressed: () => onDecide!(session, 'decline'),
-                        child: const Text('Decline'),
-                      ),
-                    ],
-                  ),
                 if (onLog != null &&
-                    (session.status == SessionStatus.confirmed ||
-                        session.status == SessionStatus.requested ||
-                        session.status == SessionStatus.completed))
+                    (session.canWriteLog || session.canEditLog))
                   TextButton(
                     onPressed: () => onLog!(session),
-                    child: const Text('Write the log'),
+                    child: Text(
+                      session.canEditLog ? 'Edit the log' : 'Write the log',
+                    ),
                   ),
               ],
             ),
@@ -255,6 +304,63 @@ class HomeDashboard extends StatelessWidget {
         const SizedBox(height: 16),
         PrimaryButton(label: card.primaryAction, onPressed: onPrimary),
       ],
+    );
+  }
+}
+
+class _RequestRow extends StatelessWidget {
+  const _RequestRow({required this.request, required this.onDecide});
+
+  final HomeRequest request;
+  final void Function(HomeRequest request, String action)? onDecide;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = request.isFixedWeek ? ' all' : '';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                request.time,
+                style: const TextStyle(
+                  color: AppColors.paper,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  request.title,
+                  style: const TextStyle(color: AppColors.paper, fontSize: 16),
+                ),
+              ),
+              const StatusChip(status: SessionStatus.requested),
+            ],
+          ),
+          Text(
+            request.when,
+            style: const TextStyle(color: AppColors.muted, fontSize: 14),
+          ),
+          if (onDecide != null)
+            Row(
+              children: [
+                TextButton(
+                  onPressed: () => onDecide!(request, 'confirm'),
+                  child: Text('Confirm$all'),
+                ),
+                TextButton(
+                  onPressed: () => onDecide!(request, 'decline'),
+                  child: Text('Decline$all'),
+                ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

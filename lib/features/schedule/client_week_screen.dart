@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/format/dates.dart';
 import '../../core/theme/app_colors.dart';
 import '../auth/session_controller.dart';
 import 'availability_week.dart';
@@ -96,13 +97,11 @@ class _ClientWeekScreenState extends State<ClientWeekScreen> {
     if (token == null || booking.seriesId.isEmpty) return;
     final parsed = DateTime.tryParse(booking.startsAt);
     if (parsed == null) return;
-    final day =
-        '${parsed.toUtc().year.toString().padLeft(4, '0')}-${parsed.toUtc().month.toString().padLeft(2, '0')}-${parsed.toUtc().day.toString().padLeft(2, '0')}';
     try {
       await widget.session.api.skipOccurrence(
         accessToken: token,
         seriesId: booking.seriesId,
-        occurrenceOn: day,
+        occurrenceOn: localDate(parsed),
         centerId: widget.session.centerHeader,
       );
       await _load();

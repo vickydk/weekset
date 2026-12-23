@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/format/dates.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/primary_button.dart';
@@ -41,6 +42,8 @@ class HourSlot {
   final String? id;
   final String? startsAt;
   final String? endsAt;
+
+  String get day => dayLabelOf(startsAt);
 }
 
 /// Open windows plus the template the trainer edits.
@@ -75,7 +78,8 @@ class AvailabilityPage {
         ),
       );
     }
-    hours.sort((a, b) => a.time.compareTo(b.time));
+    // The API sends every instant in UTC, so the text sorts by date and hour.
+    hours.sort((a, b) => (a.startsAt ?? '').compareTo(b.startsAt ?? ''));
     final template = <TemplateWindow>[
       for (final raw in json['template'] as List<dynamic>? ?? [])
         TemplateWindow.fromJson(raw as Map<String, dynamic>),
@@ -168,6 +172,14 @@ class AvailabilityWeek extends StatelessWidget {
                   hour.open ? 'Open' : 'Closed',
                   style: const TextStyle(color: AppColors.muted, fontSize: 14),
                 ),
+                if (hour.day.isNotEmpty)
+                  Text(
+                    hour.day,
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 14,
+                    ),
+                  ),
               ],
             ),
           ),

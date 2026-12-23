@@ -3,11 +3,13 @@ import 'package:flutter/foundation.dart';
 import 'auth_api.dart';
 import 'token_store.dart';
 
-enum Gate { loading, welcome, locked, suspended, shell }
+enum Gate { loading, offline, welcome, locked, suspended, shell }
 
 /// Decides welcome, locked, suspended, or a role shell from /v1/me.
 class SessionController extends ChangeNotifier {
-  SessionController({required this.api, required this.tokens});
+  SessionController({required this.api, required this.tokens}) {
+    api.onExpired = _renew;
+  }
 
   final AuthApi api;
   final TokenStore tokens;
@@ -17,8 +19,13 @@ class SessionController extends ChangeNotifier {
   String? error;
   String? _refresh;
   String? accessToken;
+  Future<String?>? _renewing;
 
   Future<void> restore() async {
+    if (gate != Gate.loading) {
+      gate = Gate.loading;
+      notifyListeners();
+    }
     final stored = await tokens.read();
     if (stored == null) {
       gate = Gate.welcome;
@@ -26,21 +33,59 @@ class SessionController extends ChangeNotifier {
       return;
     }
     _refresh = stored.refresh;
+    accessToken = stored.access;
     try {
-      profile = await api.me(stored.access);
-    } on AuthException {
-      try {
-        final session = await api.refresh(stored.refresh);
-        await _keep(session);
-        profile = session.profile;
-      } on AuthException {
-        await tokens.clear();
-        gate = Gate.welcome;
-        notifyListeners();
-        return;
-      }
+      // An expired access token is renewed inside this call.
+      _open(await api.me(stored.access));
+    } on AuthException catch (err) {
+      if (err.status != 401) return _offline();
+      // The renewal was refused and already signed the person out, or it got
+      // no answer and the session is kept.
+      if (_refresh != null) _offline();
+    } on Object {
+      _offline();
     }
-    _open(profile!);
+  }
+
+  /// The API did not answer. The person stays signed in and can try again.
+  void _offline() {
+    gate = Gate.offline;
+    notifyListeners();
+  }
+
+  /// Ends the session on this phone. The API already refused its tokens.
+  Future<void> _forget() async {
+    _refresh = null;
+    accessToken = null;
+    profile = null;
+    await tokens.clear();
+    gate = Gate.welcome;
+    notifyListeners();
+  }
+
+  /// Trades the refresh token for a new pair. A refresh token works once, and
+  /// using it twice ends the session, so requests that expire together wait
+  /// for the same renewal.
+  Future<String?> _renew(String expired) {
+    final current = accessToken;
+    if (current != null && current != expired) return Future.value(current);
+    return _renewing ??= _trade().whenComplete(() => _renewing = null);
+  }
+
+  Future<String?> _trade() async {
+    final refresh = _refresh;
+    if (refresh == null) return null;
+    try {
+      final session = await api.refresh(refresh);
+      // The person signed out while the request was on its way.
+      if (_refresh != refresh) return null;
+      await _keep(session);
+      profile = session.profile;
+      return session.accessToken;
+    } on AuthException catch (err) {
+      if (err.status == 401 && _refresh == refresh) await _forget();
+      return null;
+    }
   }
 
   Future<void> register({
@@ -77,6 +122,7 @@ class SessionController extends ChangeNotifier {
     final refresh = _refresh;
     await tokens.clear();
     _refresh = null;
+    accessToken = null;
     profile = null;
     gate = Gate.welcome;
     notifyListeners();

@@ -22,6 +22,7 @@ import '../schedule/client_week_screen.dart';
 import '../schedule/history_screen.dart';
 import '../schedule/inbox.dart';
 import '../schedule/timetable.dart';
+import '../session_log/presentation/session_log_screen.dart';
 
 /// One shell for the active role. Another role's path is sent home first.
 class RoleShell extends StatefulWidget {
@@ -76,8 +77,10 @@ class _RoleShellState extends State<RoleShell> {
         branchId: membership.role == 'manager' ? _branchId(membership) : null,
       );
       if (mounted) setState(() => _card = card);
-    } on AuthException {
-      if (mounted) {
+    } on Object {
+      // A card that already loaded stays. An empty one would say there is
+      // nothing today.
+      if (mounted && _card == null) {
         setState(
           () => _card = HomeCard.emptyFor(
             membership.role,
@@ -114,22 +117,43 @@ class _RoleShellState extends State<RoleShell> {
     setState(() => _path = AppRouter.coerce(role, path));
   }
 
-  Future<void> _decide(HomeSession session, String action) async {
+  Future<void> _decide(HomeRequest request, String action) async {
     final token = widget.session.accessToken;
     final membership = _membership;
-    if (token == null || session.id.isEmpty || membership == null) return;
+    if (token == null || membership == null) return;
     try {
-      await widget.session.api.decideBooking(
-        accessToken: token,
-        id: session.id,
-        action: action,
-        centerId: membership.fitnessCenterId,
-        branchId: membership.role == 'manager' ? _branchId(membership) : null,
+      if (request.isFixedWeek) {
+        await widget.session.api.decideSeries(
+          accessToken: token,
+          seriesId: request.seriesId,
+          action: action,
+          centerId: membership.fitnessCenterId,
+        );
+      } else {
+        await widget.session.api.decideBooking(
+          accessToken: token,
+          id: request.id,
+          action: action,
+          centerId: membership.fitnessCenterId,
+        );
+      }
+    } on AuthException catch (err) {
+      _say(
+        err.status == 409
+            ? 'This request changed. Here is the latest.'
+            : 'Not saved. Try again.',
       );
-      await _load();
-    } on AuthException {
-      await _load();
+    } on Object {
+      _say('Not saved. Check the connection and try again.');
     }
+    await _load();
+  }
+
+  void _say(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _openNotice(String bookingId) {
@@ -143,66 +167,33 @@ class _RoleShellState extends State<RoleShell> {
   }
 
   Future<void> _writeLog(HomeSession session) async {
-    final note = TextEditingController();
-    final exercise = TextEditingController(text: 'squat');
-    final reps = TextEditingController(text: '5');
-    final load = TextEditingController(text: '40');
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: AppColors.card,
-          title: const Text(
-            'Session log',
-            style: TextStyle(color: AppColors.paper),
+    final centerId = _membership?.fitnessCenterId;
+    if (session.id.isEmpty || centerId == null) return;
+    final api = widget.session.api;
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (context) => SessionLogScreen(
+          title: '${session.time}  ${session.title}',
+          onLoad: session.canEditLog
+              ? () => api.readLog(
+                  accessToken: widget.session.accessToken ?? '',
+                  bookingId: session.id,
+                  centerId: centerId,
+                )
+              : null,
+          onSave: (note, exercises, seen) => api.writeLog(
+            accessToken: widget.session.accessToken ?? '',
+            bookingId: session.id,
+            note: note,
+            exercises: exercises,
+            seen: seen,
+            centerId: centerId,
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppTextField(
-                label: 'Note',
-                hint: 'How it went',
-                controller: note,
-              ),
-              AppTextField(
-                label: 'Exercise',
-                hint: 'squat',
-                controller: exercise,
-              ),
-              AppTextField(label: 'Reps', hint: '5', controller: reps),
-              AppTextField(label: 'Load kg', hint: '40', controller: load),
-            ],
-          ),
-          actions: [
-            PrimaryButton(
-              label: 'Save log',
-              onPressed: () => Navigator.pop(context, true),
-            ),
-          ],
-        );
-      },
+        ),
+      ),
     );
-    final token = widget.session.accessToken;
-    if (saved == true && token != null && session.id.isNotEmpty) {
-      try {
-        await widget.session.api.writeLog(
-          accessToken: token,
-          bookingId: session.id,
-          note: note.text,
-          exercise: exercise.text,
-          reps: int.tryParse(reps.text) ?? 0,
-          load: load.text,
-          centerId: _membership?.fitnessCenterId,
-        );
-        await _load();
-      } on AuthException {
-        await _load();
-      }
-    }
-    note.dispose();
-    exercise.dispose();
-    reps.dispose();
-    load.dispose();
+    if (saved == true) _say('Log saved.');
+    await _load();
   }
 
   @override

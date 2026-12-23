@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/format/dates.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/session_card.dart';
@@ -26,8 +27,13 @@ class WeekBooking {
   final String endsAt;
   final String seriesId;
 
+  String get day => dayLabelOf(startsAt);
+
+  /// A session that can still be skipped.
+  bool get isOpen =>
+      status == SessionStatus.requested || status == SessionStatus.confirmed;
+
   factory WeekBooking.fromJson(Map<String, dynamic> json) {
-    final raw = json['status'] as String? ?? 'requested';
     final client = json['client_name'] as String? ?? '';
     final trainer = json['trainer_name'] as String? ?? '';
     final title = client.isNotEmpty && trainer.isNotEmpty
@@ -37,7 +43,7 @@ class WeekBooking {
       id: json['id'] as String? ?? '',
       time: _clock(json['starts_at'] as String? ?? ''),
       title: title,
-      status: SessionStatus.values.byName(raw),
+      status: SessionStatus.fromApi(json['status'] as String?),
       startsAt: json['starts_at'] as String? ?? '',
       endsAt: json['ends_at'] as String? ?? '',
       seriesId: json['series_id'] as String? ?? '',
@@ -100,6 +106,14 @@ class ClientWeek extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (hour.day.isNotEmpty)
+                        Text(
+                          hour.day,
+                          style: const TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 14,
+                          ),
+                        ),
                       Text(
                         hour.time,
                         style: const TextStyle(
@@ -129,19 +143,20 @@ class ClientWeek extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: SessionCard(
               time: booking.time,
-              title: booking.title,
+              title: booking.day.isEmpty
+                  ? booking.title
+                  : '${booking.day} · ${booking.title}',
               status: booking.status,
             ),
           ),
         if (onSkip != null)
           for (final booking in bookings)
-            if (booking.seriesId.isNotEmpty &&
-                booking.status == SessionStatus.requested)
+            if (booking.seriesId.isNotEmpty && booking.isOpen)
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton(
                   onPressed: () => onSkip!(booking),
-                  child: Text('Skip ${booking.time}'),
+                  child: Text('Skip ${booking.day} ${booking.time}'),
                 ),
               ),
       ],

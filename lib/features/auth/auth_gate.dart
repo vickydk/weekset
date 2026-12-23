@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/locked_screen.dart';
+import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/suspended_screen.dart';
 import '../../core/widgets/week_mark.dart';
 import '../center/center_register_screen.dart';
@@ -38,6 +40,9 @@ class _AuthGateState extends State<AuthGate> {
         final session = widget.session;
         if (session.gate == Gate.loading) {
           return const Scaffold(body: Center(child: WeekMark()));
+        }
+        if (session.gate == Gate.offline) {
+          return OfflineScreen(onRetry: session.restore);
         }
         if (session.gate == Gate.locked) {
           if (_step == _Step.code) {
@@ -89,6 +94,36 @@ class _AuthGateState extends State<AuthGate> {
           _Step.code => AcceptCodeScreen(session: session),
         };
       },
+    );
+  }
+}
+
+/// The API did not answer at start. The session is kept.
+class OfflineScreen extends StatelessWidget {
+  const OfflineScreen({required this.onRetry, super.key});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+          child: Column(
+            children: [
+              const EmptyState(
+                title: 'No connection',
+                message:
+                    'You are still signed in. Your week loads once '
+                    'Weekset can be reached.',
+              ),
+              const Spacer(),
+              PrimaryButton(label: 'Try again', onPressed: onRetry),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

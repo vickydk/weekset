@@ -117,6 +117,8 @@ Widget _chips(BuildContext context) {
         StatusChip(status: SessionStatus.declined),
         StatusChip(status: SessionStatus.cancelled),
         StatusChip(status: SessionStatus.completed),
+        StatusChip(status: SessionStatus.lateCancelled),
+        StatusChip(status: SessionStatus.noShow),
       ],
     ),
   );

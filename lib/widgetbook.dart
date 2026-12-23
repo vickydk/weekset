@@ -7,6 +7,7 @@ import 'core/widgets/foundations.widgetbook.dart';
 import 'features/auth/auth.widgetbook.dart';
 import 'features/people/people.widgetbook.dart';
 import 'features/schedule/availability.widgetbook.dart';
+import 'features/session_log/session_log.widgetbook.dart';
 import 'features/shell/shell.widgetbook.dart';
 
 /// Catalogue entry. Run with `flutter run -t lib/widgetbook.dart`.
@@ -39,6 +40,7 @@ class WidgetbookApp extends StatelessWidget {
         authFolder(),
         peopleFolder(),
         availabilityFolder(),
+        sessionLogFolder(),
         shellFolder(),
       ],
       addons: [

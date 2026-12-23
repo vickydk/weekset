@@ -16,7 +16,16 @@ class Notice {
     'confirmed' => 'Hour confirmed',
     'declined' => 'Hour declined',
     'cancelled' => 'Hour cancelled',
-    _ => 'Hour requested',
+    'late_cancelled' => 'Hour cancelled late',
+    'no_show' => 'Marked as a no-show',
+    'waived' => 'Missed hour does not count',
+    'moved' => 'Hour moved',
+    'series_requested' => 'Fixed week requested',
+    'series_confirmed' => 'Fixed week confirmed',
+    'series_declined' => 'Fixed week declined',
+    'balance_report' => 'A client reported a balance mistake',
+    'requested' => 'Hour requested',
+    _ => 'Schedule update',
   };
 
   factory Notice.fromJson(Map<String, dynamic> json) {
