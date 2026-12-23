@@ -5,6 +5,7 @@ import '../auth/session_controller.dart';
 import 'add_hours_dialog.dart';
 import 'availability_week.dart';
 import 'client_week.dart';
+import 'trainer_session_actions.dart';
 
 /// How far ahead the PT sees. A clock change can add an hour to 14 days, which
 /// is more than the API returns at once.
@@ -93,6 +94,17 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
     }
   }
 
+  Future<void> _act(WeekBooking booking, SessionAction action) async {
+    await runSessionAction(
+      context,
+      session: widget.session,
+      bookingId: booking.id,
+      clientName: booking.clientName,
+      action: action,
+    );
+    if (mounted) await _load();
+  }
+
   Future<void> _toggle(HourSlot hour) async {
     final token = widget.session.accessToken;
     if (token == null) return;
@@ -142,6 +154,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
                     sessions: _sessions,
                     onAdd: _add,
                     onToggle: _toggle,
+                    onAction: _act,
                   ),
           ),
         ],

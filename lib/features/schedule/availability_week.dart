@@ -7,6 +7,7 @@ import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/secondary_button.dart';
 import '../../core/widgets/status_chip.dart';
 import 'client_week.dart';
+import 'trainer_session_actions.dart';
 
 /// One saved weekly window.
 class TemplateWindow {
@@ -108,6 +109,7 @@ class AvailabilityWeek extends StatelessWidget {
     this.sessions = const [],
     this.onAdd,
     this.onToggle,
+    this.onAction,
     super.key,
   });
 
@@ -115,6 +117,7 @@ class AvailabilityWeek extends StatelessWidget {
   final List<WeekBooking> sessions;
   final VoidCallback? onAdd;
   final ValueChanged<HourSlot>? onToggle;
+  final void Function(WeekBooking session, SessionAction action)? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -188,6 +191,18 @@ class AvailabilityWeek extends StatelessWidget {
       label: session.clientName.isEmpty ? session.title : session.clientName,
       labelColor: AppColors.paper,
       trailing: StatusChip(status: session.status),
+      actions: [
+        if (onAction != null)
+          for (final action in actionsFor(
+            status: session.status,
+            startsAt: session.startsAt,
+            counts: session.counts,
+          ))
+            TextButton(
+              onPressed: () => onAction!(session, action),
+              child: Text(action.label),
+            ),
+      ],
     );
   }
 
@@ -210,6 +225,7 @@ class AvailabilityWeek extends StatelessWidget {
     required String label,
     required Color labelColor,
     Widget? trailing,
+    List<Widget> actions = const [],
   }) {
     return Container(
       width: double.infinity,
@@ -220,7 +236,10 @@ class AvailabilityWeek extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.line),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
         children: [
           Expanded(
             child: Column(
@@ -240,6 +259,9 @@ class AvailabilityWeek extends StatelessWidget {
             ),
           ),
           ?trailing,
+        ],
+      ),
+          if (actions.isNotEmpty) Wrap(children: actions),
         ],
       ),
     );

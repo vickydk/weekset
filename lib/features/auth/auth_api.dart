@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../balance/domain/session_balance.dart';
 import '../client/domain/trainer_invite.dart';
 import '../home/home_card.dart';
 import '../schedule/availability_week.dart';
@@ -10,6 +11,7 @@ import '../schedule/client_week.dart';
 import '../schedule/history_page.dart';
 import '../schedule/inbox.dart';
 import '../schedule/session_log.dart';
+import '../schedule/session_policy.dart';
 import '../exercise/exercise_library.dart';
 import '../trainer/domain/clients_page.dart';
 
@@ -624,6 +626,112 @@ class AuthApi {
         status: response.statusCode,
       );
     }
+  }
+
+  /// The PT's own rule, or the rule of the client's PT.
+  Future<SessionPolicy> sessionPolicy({
+    required String accessToken,
+    String? centerId,
+  }) async {
+    final response = await _authed(
+      'GET',
+      '/v1/session-policy',
+      accessToken,
+      centerId: centerId,
+    );
+    _expect(response, 200);
+    return SessionPolicy.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
+  }
+
+  Future<void> saveSessionPolicy({
+    required String accessToken,
+    required SessionPolicy policy,
+    String? centerId,
+  }) async {
+    final response = await _authed(
+      'PUT',
+      '/v1/session-policy',
+      accessToken,
+      centerId: centerId,
+      body: policy.toJson(),
+    );
+    _expect(response, 200);
+  }
+
+  /// The client's own balance, or the balance of one of the PT's clients.
+  Future<SessionBalance> balance({
+    required String accessToken,
+    String? clientId,
+    String? centerId,
+  }) async {
+    final response = await _authed(
+      'GET',
+      clientId == null ? '/v1/balance' : '/v1/clients/$clientId/balance',
+      accessToken,
+      centerId: centerId,
+    );
+    _expect(response, 200);
+    return SessionBalance.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
+  }
+
+  Future<void> addBalanceEntry({
+    required String accessToken,
+    required String clientId,
+    required String reason,
+    required int delta,
+    required String note,
+    String? centerId,
+  }) async {
+    final response = await _authed(
+      'POST',
+      '/v1/clients/$clientId/balance/entries',
+      accessToken,
+      centerId: centerId,
+      body: {'reason': reason, 'delta': delta, 'note': note},
+    );
+    _expect(response, 201);
+  }
+
+  Future<void> setValidUntil({
+    required String accessToken,
+    required String clientId,
+    required String date,
+    String? centerId,
+  }) async {
+    final response = await _authed(
+      'PUT',
+      '/v1/clients/$clientId/balance/valid-until',
+      accessToken,
+      centerId: centerId,
+      body: {'valid_until': date},
+    );
+    _expect(response, 204);
+  }
+
+  Future<void> reportBalanceEntry({
+    required String accessToken,
+    required String id,
+    String? centerId,
+  }) async {
+    final response = await _authed(
+      'POST',
+      '/v1/balance/entries/$id/report',
+      accessToken,
+      centerId: centerId,
+    );
+    _expect(response, 204);
+  }
+
+  void _expect(http.Response response, int status) {
+    if (response.statusCode == status) return;
+    throw AuthException(
+      _errorMessage(response, 'unexpected error'),
+      status: response.statusCode,
+    );
   }
 
   /// Whether a cancel is late and counts, if it happened now.

@@ -5,6 +5,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/status_chip.dart';
+import '../balance/domain/session_balance.dart';
+import '../balance/presentation/balance_card.dart';
+import '../schedule/trainer_session_actions.dart';
 
 /// The first tab. Workout notes, sets, reps, and load are not on this card.
 class HomeCard {
@@ -173,6 +176,9 @@ class HomeSession {
     required this.status,
     this.id = '',
     this.hasLog = false,
+    this.startsAt = '',
+    this.counts = false,
+    this.cancelledByTrainer = false,
   });
 
   final String id;
@@ -180,6 +186,9 @@ class HomeSession {
   final String title;
   final SessionStatus status;
   final bool hasLog;
+  final String startsAt;
+  final bool counts;
+  final bool cancelledByTrainer;
 
   bool get canWriteLog => status == SessionStatus.confirmed && !hasLog;
   bool get canEditLog => status == SessionStatus.completed && hasLog;
@@ -193,6 +202,9 @@ class HomeSession {
       title: client.isEmpty ? trainer : client,
       status: SessionStatus.fromApi(json['status'] as String?),
       hasLog: json['has_log'] as bool? ?? false,
+      startsAt: json['starts_at'] as String? ?? '',
+      counts: json['counts_session'] as bool? ?? false,
+      cancelledByTrainer: json['cancelled_by_trainer'] as bool? ?? false,
     );
   }
 }
@@ -203,6 +215,9 @@ class HomeDashboard extends StatelessWidget {
     required this.onPrimary,
     this.onDecide,
     this.onLog,
+    this.onAction,
+    this.balance,
+    this.onBalance,
     super.key,
   });
 
@@ -211,14 +226,22 @@ class HomeDashboard extends StatelessWidget {
   final void Function(HomeRequest request, String action)? onDecide;
   final ValueChanged<HomeSession>? onLog;
 
+  /// Set for the PT.
+  final void Function(HomeSession session, SessionAction action)? onAction;
+
+  /// The client's sessions left. Null until it loads.
+  final SessionBalance? balance;
+  final VoidCallback? onBalance;
+
   @override
   Widget build(BuildContext context) {
     final requests = card.requests ?? const <HomeRequest>[];
-    // A waiting hour is already listed as a request, and a cancelled one is not
-    // part of the day.
+    // A waiting hour is already listed as a request. A cancelled one is not
+    // part of the day, but a client must see that the PT cancelled.
     final sessions = [
       for (final session in card.sessions)
-        if (session.status != SessionStatus.cancelled &&
+        if ((session.status != SessionStatus.cancelled ||
+                (card.requests == null && session.cancelledByTrainer)) &&
             (card.requests == null ||
                 session.status != SessionStatus.requested))
           session,
@@ -235,6 +258,10 @@ class HomeDashboard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
+        if (balance != null && balance!.started) ...[
+          BalanceCard(balance: balance!, onOpen: onBalance),
+          const SizedBox(height: 16),
+        ],
         if (card.solo != null) ...[
           Text(
             card.solo!.first,
@@ -290,14 +317,28 @@ class HomeDashboard extends StatelessWidget {
                     StatusChip(status: session.status),
                   ],
                 ),
-                if (onLog != null &&
-                    (session.canWriteLog || session.canEditLog))
-                  TextButton(
-                    onPressed: () => onLog!(session),
-                    child: Text(
-                      session.canEditLog ? 'Edit the log' : 'Write the log',
-                    ),
-                  ),
+                Wrap(
+                  children: [
+                    if (onLog != null &&
+                        (session.canWriteLog || session.canEditLog))
+                      TextButton(
+                        onPressed: () => onLog!(session),
+                        child: Text(
+                          session.canEditLog ? 'Edit the log' : 'Write the log',
+                        ),
+                      ),
+                    if (onAction != null)
+                      for (final action in actionsFor(
+                        status: session.status,
+                        startsAt: session.startsAt,
+                        counts: session.counts,
+                      ))
+                        TextButton(
+                          onPressed: () => onAction!(session, action),
+                          child: Text(action.label),
+                        ),
+                  ],
+                ),
               ],
             ),
           ),

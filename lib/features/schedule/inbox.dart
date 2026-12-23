@@ -25,6 +25,9 @@ class Notice {
     'series_declined' => 'Fixed week declined',
     'balance_report' => 'A client reported a balance mistake',
     'requested' => 'Hour requested',
+    'balance_low' => 'Two sessions left or fewer',
+    'balance_until' => 'Sessions end within a week',
+    'solo_done' => 'Solo day finished',
     _ => 'Schedule update',
   };
 

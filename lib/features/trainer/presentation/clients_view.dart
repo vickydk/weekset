@@ -14,6 +14,7 @@ class ClientsView extends StatelessWidget {
     required this.onAdd,
     required this.onRevoke,
     required this.onMovements,
+    this.onOpen,
     super.key,
   });
 
@@ -21,6 +22,9 @@ class ClientsView extends StatelessWidget {
   final VoidCallback onAdd;
   final ValueChanged<OpenClientInvite> onRevoke;
   final VoidCallback onMovements;
+
+  /// Opens one client's sessions.
+  final ValueChanged<ClientRow>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +50,17 @@ class ClientsView extends StatelessWidget {
               _next(client),
               style: const TextStyle(color: AppColors.muted, fontSize: 14),
             ),
+            trailing: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Sessions',
+                  style: TextStyle(color: AppColors.muted, fontSize: 14),
+                ),
+                Icon(Icons.chevron_right, color: AppColors.muted),
+              ],
+            ),
+            onTap: onOpen == null ? null : () => onOpen!(client),
           ),
         if (invites.isNotEmpty) ...[
           const SizedBox(height: 16),

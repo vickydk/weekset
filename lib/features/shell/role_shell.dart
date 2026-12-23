@@ -11,6 +11,8 @@ import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/secondary_button.dart';
 import '../auth/auth_api.dart';
 import '../auth/session_controller.dart';
+import '../balance/domain/session_balance.dart';
+import '../balance/presentation/balance_screen.dart';
 import '../home/home_card.dart';
 import '../people/people_screen.dart';
 import '../schedule/availability_screen.dart';
@@ -19,7 +21,9 @@ import '../schedule/client_week.dart';
 import '../schedule/client_week_screen.dart';
 import '../schedule/history_screen.dart';
 import '../schedule/inbox.dart';
+import '../schedule/session_rules_screen.dart';
 import '../schedule/timetable.dart';
+import '../schedule/trainer_session_actions.dart';
 import '../session_log/presentation/session_log_screen.dart';
 import '../trainer/domain/clients_page.dart';
 import '../trainer/presentation/clients_screen.dart';
@@ -45,6 +49,7 @@ class RoleShell extends StatefulWidget {
 class _RoleShellState extends State<RoleShell> {
   late String _path;
   HomeCard? _card;
+  SessionBalance? _balance;
   final _branch = TextEditingController();
   final _inviteEmail = TextEditingController();
 
@@ -78,6 +83,7 @@ class _RoleShellState extends State<RoleShell> {
         branchId: membership.role == 'manager' ? _branchId(membership) : null,
       );
       if (mounted) setState(() => _card = card);
+      if (membership.role == 'client') await _loadBalance(access, membership);
     } on Object {
       // A card that already loaded stays. An empty one would say there is
       // nothing today.
@@ -90,6 +96,58 @@ class _RoleShellState extends State<RoleShell> {
         );
       }
     }
+  }
+
+  Future<void> _loadBalance(String access, Membership membership) async {
+    SessionBalance? balance;
+    try {
+      balance = await widget.session.api.balance(
+        accessToken: access,
+        centerId: membership.fitnessCenterId,
+      );
+    } on Object {
+      // Home works without the number.
+    }
+    if (mounted) setState(() => _balance = balance);
+  }
+
+  Future<void> _openBalance() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => BalanceScreen(session: widget.session),
+      ),
+    );
+    if (mounted) await _load();
+  }
+
+  Future<void> _act(HomeSession session, SessionAction action) async {
+    await runSessionAction(
+      context,
+      session: widget.session,
+      bookingId: session.id,
+      clientName: session.title,
+      action: action,
+    );
+    if (mounted) await _load();
+  }
+
+  void _openRules() {
+    final session = widget.session;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => SessionRulesScreen(
+          onLoad: () => session.api.sessionPolicy(
+            accessToken: session.accessToken ?? '',
+            centerId: session.centerHeader,
+          ),
+          onSave: (policy) => session.api.saveSessionPolicy(
+            accessToken: session.accessToken ?? '',
+            policy: policy,
+            centerId: session.centerHeader,
+          ),
+        ),
+      ),
+    );
   }
 
   Membership? get _membership {
@@ -116,6 +174,8 @@ class _RoleShellState extends State<RoleShell> {
   void _select(String path) {
     final role = _membership?.role;
     setState(() => _path = AppRouter.coerce(role, path));
+    // Another tab can change today, such as a cancelled session.
+    if (widget.preview == null && _path == AppRouter.homeFor(role)) _load();
   }
 
   Future<void> _decide(HomeRequest request, String action) async {
@@ -258,6 +318,9 @@ class _RoleShellState extends State<RoleShell> {
         onPrimary: () => _select(_actionPath(membership?.role)),
         onDecide: membership?.role == 'trainer' ? _decide : null,
         onLog: membership?.role == 'trainer' ? _writeLog : null,
+        onAction: membership?.role == 'trainer' ? _act : null,
+        balance: membership?.role == 'client' ? _balance : null,
+        onBalance: _openBalance,
       ),
       AppRouter.managerPeople || AppRouter.centerPeople => PeopleScreen(
         session: widget.session,
@@ -425,6 +488,8 @@ class _RoleShellState extends State<RoleShell> {
             membership?.branchName ?? '',
             style: const TextStyle(color: AppColors.paper, fontSize: 16),
           ),
+        if (membership?.role == 'trainer')
+          SecondaryButton(label: 'Session rules', onPressed: _openRules),
         if (membership?.role == 'client' && centers.length > 1)
           CenterSwitcher(
             selectedId: membership?.fitnessCenterId ?? '',

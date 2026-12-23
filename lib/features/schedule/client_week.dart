@@ -18,6 +18,8 @@ class WeekBooking {
     required this.endsAt,
     this.seriesId = '',
     this.clientName = '',
+    this.counts = false,
+    this.cancelledByTrainer = false,
   });
 
   final String id;
@@ -28,6 +30,10 @@ class WeekBooking {
   final String endsAt;
   final String seriesId;
   final String clientName;
+
+  /// A missed or finished session that counts.
+  final bool counts;
+  final bool cancelledByTrainer;
 
   String get day => dayLabelOf(startsAt);
 
@@ -50,6 +56,8 @@ class WeekBooking {
       endsAt: json['ends_at'] as String? ?? '',
       seriesId: json['series_id'] as String? ?? '',
       clientName: client,
+      counts: json['counts_session'] as bool? ?? false,
+      cancelledByTrainer: json['cancelled_by_trainer'] as bool? ?? false,
     );
   }
 }
@@ -84,10 +92,13 @@ class ClientWeek extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // A cancelled session needs nothing more from the client.
+    // A session the client cancelled needs nothing more. One the PT cancelled
+    // stays, so nobody comes for nothing.
     final shown = [
       for (final booking in bookings)
-        if (booking.status != SessionStatus.cancelled) booking,
+        if (booking.status != SessionStatus.cancelled ||
+            booking.cancelledByTrainer)
+          booking,
     ];
     if (open.isEmpty && shown.isEmpty) {
       return const EmptyState(
@@ -99,7 +110,7 @@ class ClientWeek extends StatelessWidget {
       children: [
         // What the client has comes before what they could still request.
         for (final booking in shown)
-          if (booking.isOpen) _booking(booking),
+          if (booking.isOpen || booking.cancelledByTrainer) _booking(booking),
         for (final hour in open)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -152,7 +163,8 @@ class ClientWeek extends StatelessWidget {
             ),
           ),
         for (final booking in shown)
-          if (!booking.isOpen) _booking(booking),
+          if (!booking.isOpen && !booking.cancelledByTrainer)
+            _booking(booking),
       ],
     );
   }
@@ -170,6 +182,14 @@ class ClientWeek extends StatelessWidget {
                 : '${booking.day} · ${booking.title}',
             status: booking.status,
           ),
+          if (booking.cancelledByTrainer)
+            const Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: Text(
+                'Your PT cancelled this session.',
+                style: TextStyle(color: AppColors.clay, fontSize: 14),
+              ),
+            ),
           if (onCancel != null && booking.isOpen)
             TextButton(
               onPressed: () => onCancel!(booking),

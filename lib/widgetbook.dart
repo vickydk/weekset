@@ -5,6 +5,7 @@ import 'core/theme/app_theme.dart';
 import 'core/widgets/app_shell.widgetbook.dart';
 import 'core/widgets/foundations.widgetbook.dart';
 import 'features/auth/auth.widgetbook.dart';
+import 'features/balance/balance.widgetbook.dart';
 import 'features/people/people.widgetbook.dart';
 import 'features/schedule/availability.widgetbook.dart';
 import 'features/session_log/session_log.widgetbook.dart';
@@ -41,6 +42,7 @@ class WidgetbookApp extends StatelessWidget {
         authFolder(),
         peopleFolder(),
         availabilityFolder(),
+        balanceFolder(),
         sessionLogFolder(),
         trainerFolder(),
         shellFolder(),

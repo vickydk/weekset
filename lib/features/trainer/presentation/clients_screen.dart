@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../auth/session_controller.dart';
+import '../../balance/presentation/balance_screen.dart';
 import '../../exercise/exercise_screen.dart';
 import '../domain/clients_page.dart';
 import 'add_client_screen.dart';
@@ -77,6 +78,19 @@ class _ClientsScreenState extends State<ClientsScreen> {
     await _load();
   }
 
+  Future<void> _open(ClientRow client) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => BalanceScreen(
+          session: widget.session,
+          clientId: client.id,
+          clientName: client.name,
+        ),
+      ),
+    );
+    if (mounted) await _load();
+  }
+
   void _movements() {
     Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -101,6 +115,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
         onAdd: _add,
         onRevoke: _revoke,
         onMovements: _movements,
+        onOpen: _open,
       );
     }
     return Padding(
