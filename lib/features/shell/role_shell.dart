@@ -11,8 +11,6 @@ import '../../core/widgets/primary_button.dart';
 import '../../core/widgets/secondary_button.dart';
 import '../auth/auth_api.dart';
 import '../auth/session_controller.dart';
-import '../exercise/exercise_library.dart';
-import '../exercise/exercise_screen.dart';
 import '../home/home_card.dart';
 import '../people/people_screen.dart';
 import '../schedule/availability_screen.dart';
@@ -23,6 +21,9 @@ import '../schedule/history_screen.dart';
 import '../schedule/inbox.dart';
 import '../schedule/timetable.dart';
 import '../session_log/presentation/session_log_screen.dart';
+import '../trainer/domain/clients_page.dart';
+import '../trainer/presentation/clients_screen.dart';
+import '../trainer/presentation/clients_view.dart';
 
 /// One shell for the active role. Another role's path is sent home first.
 class RoleShell extends StatefulWidget {
@@ -274,11 +275,13 @@ class _RoleShellState extends State<RoleShell> {
             : AvailabilityScreen(session: widget.session),
       AppRouter.trainerClients =>
         widget.preview != null
-            ? const Padding(
-                padding: EdgeInsets.all(24),
-                child: ExerciseLibrary(movements: []),
+            ? ClientsView(
+                page: const ClientsPage(clients: [], invites: []),
+                onAdd: () {},
+                onRevoke: (_) {},
+                onMovements: () {},
               )
-            : ExerciseScreen(session: widget.session),
+            : ClientsScreen(session: widget.session),
       AppRouter.clientSchedule =>
         widget.preview != null
             ? const Padding(

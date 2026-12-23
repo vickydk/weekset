@@ -197,6 +197,13 @@ class SessionController extends ChangeNotifier {
     return null;
   }
 
+  /// Connects this client to the PT. Throws an [AuthException] when the API
+  /// refuses the invite.
+  Future<void> joinTrainer(String token) async {
+    await api.acceptTrainerInvite(accessToken: accessToken ?? '', token: token);
+    _open(await api.me(accessToken ?? ''));
+  }
+
   Future<void> addBranch(String name) async {
     final access = accessToken;
     if (access == null) return;

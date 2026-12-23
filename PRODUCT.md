@@ -13,8 +13,9 @@ animations, and system text scaling.
 
 ## Users
 
-Weekset serves one fitness center: many trainers (PTs), many clients, and a
-client has exactly one trainer. The center grants roles.
+Weekset serves a PT and their clients. A PT can start alone, in a workspace
+they own, or belong to a fitness center with many PTs, where the center grants
+roles. At one center a client has exactly one trainer.
 
 - **PT (primary).** The trainer on the gym floor, between or right after
   sessions. Their job is to publish open hours, confirm or decline requests,
@@ -45,8 +46,9 @@ timetable shows hours without the workout note.
 
 - Used on phones on the gym floor, often one-handed, between sets or
   sessions.
-- Access is by invite code only; there is no menu until a manager or the
-  center sends one. Codes work once, for seven days.
+- A PT without a center registers and lands on Today. A client joins with an
+  invite from their PT, a manager, or the center, and has no menu before that.
+  Invites work once, for seven days.
 - Notifications stay in the app (schedule updates open the session they
   belong to).
 - A center can have several branches; a PT belongs to a branch.

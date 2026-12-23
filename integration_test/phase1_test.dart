@@ -229,6 +229,10 @@ void main() {
     check('PT week shows open hours', await appears(find.text('Open')));
     check('PT week shows the closed hour', await reveal('Closed'));
     await openTab('Clients');
+    if (await appears(find.text('Movements'))) {
+      await tester.tap(find.text('Movements'));
+      await settle(4);
+    }
     check('PT sees the movement library', await appears(find.text('squat')));
     if (seen('squat')) {
       await tester.tap(find.text('squat').first);
@@ -239,6 +243,8 @@ void main() {
       'PT can assign that movement as a solo day',
       find.textContaining('Assign solo day to').evaluate().isNotEmpty,
     );
+    await tester.pageBack();
+    await settle(4);
     await openTab('Profile');
     await signOut();
     await appears(find.text('Log in'));

@@ -9,6 +9,7 @@ import 'features/people/people.widgetbook.dart';
 import 'features/schedule/availability.widgetbook.dart';
 import 'features/session_log/session_log.widgetbook.dart';
 import 'features/shell/shell.widgetbook.dart';
+import 'features/trainer/trainer.widgetbook.dart';
 
 /// Catalogue entry. Run with `flutter run -t lib/widgetbook.dart`.
 void main() {
@@ -41,6 +42,7 @@ class WidgetbookApp extends StatelessWidget {
         peopleFolder(),
         availabilityFolder(),
         sessionLogFolder(),
+        trainerFolder(),
         shellFolder(),
       ],
       addons: [

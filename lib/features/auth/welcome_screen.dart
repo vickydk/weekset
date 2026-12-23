@@ -25,7 +25,7 @@ class WelcomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'HARBOR CLUB',
+                'WEEKSET',
                 style: TextStyle(
                   color: AppColors.muted,
                   fontSize: 13,
@@ -61,7 +61,7 @@ class WelcomeScreen extends StatelessWidget {
               const SizedBox(height: 8),
               const Center(
                 child: Text(
-                  'Your center sends the invite.',
+                  'Clients join with an invite from their PT.',
                   style: TextStyle(color: AppColors.muted, fontSize: 13),
                 ),
               ),

@@ -4,6 +4,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/secondary_button.dart';
 import '../auth/auth_api.dart';
 import '../auth/session_controller.dart';
+import '../client/domain/invite_text.dart';
+import '../client/domain/trainer_invite.dart';
+import '../client/presentation/join_trainer_view.dart';
 import 'people_views.dart';
 
 /// Loads the roster and opens the invite, assign, and confirm sheets.
@@ -323,10 +326,12 @@ class _PeopleScreenState extends State<PeopleScreen> {
   }
 }
 
+/// Takes a center's code, a PT's code, or the PT's whole message.
 class AcceptCodeScreen extends StatefulWidget {
-  const AcceptCodeScreen({required this.session, super.key});
+  const AcceptCodeScreen({required this.session, this.onBack, super.key});
 
   final SessionController session;
+  final VoidCallback? onBack;
 
   @override
   State<AcceptCodeScreen> createState() => _AcceptCodeScreenState();
@@ -334,6 +339,8 @@ class AcceptCodeScreen extends StatefulWidget {
 
 class _AcceptCodeScreenState extends State<AcceptCodeScreen> {
   final _code = TextEditingController();
+  TrainerInvite? _invite;
+  bool _joining = false;
   String? _error;
 
   @override
@@ -343,19 +350,79 @@ class _AcceptCodeScreenState extends State<AcceptCodeScreen> {
   }
 
   Future<void> _submit() async {
-    final error = await widget.session.acceptCode(_code.text.trim());
-    if (mounted) setState(() => _error = error);
+    final token = trainerInviteIn(_code.text);
+    String? error;
+    TrainerInvite? invite;
+    try {
+      if (token == null) {
+        error = await widget.session.acceptCode(_code.text.trim());
+      } else {
+        invite = await widget.session.api.previewTrainerInvite(token);
+      }
+    } on Object catch (err) {
+      error = _reason(err);
+    }
+    if (!mounted) return;
+    setState(() {
+      _error = error;
+      _invite = invite;
+    });
+  }
+
+  Future<void> _join(TrainerInvite invite) async {
+    setState(() {
+      _joining = true;
+      _error = null;
+    });
+    String? error;
+    try {
+      await widget.session.joinTrainer(invite.token);
+    } on Object catch (err) {
+      error = _reason(err);
+    }
+    if (!mounted) return;
+    setState(() {
+      _joining = false;
+      _error = error;
+    });
+  }
+
+  String _reason(Object error) {
+    if (error is! AuthException || error.status == null) {
+      return 'Not joined. Check the connection and try again.';
+    }
+    return switch (error.message) {
+      'invite is not valid' =>
+        'This invite was used, cancelled, or is too old. '
+            'Ask your PT for a new one.',
+      'this link is for a client account' =>
+        'This invite is for a client. Sign out and create a client account.',
+      'person is already in the center' => 'You already joined this PT.',
+      _ => 'Not joined. Try again.',
+    };
   }
 
   @override
   Widget build(BuildContext context) {
+    final invite = _invite;
     return Scaffold(
       body: SafeArea(
-        child: AcceptCodeForm(
-          controller: _code,
-          error: _error,
-          onSubmit: _submit,
-        ),
+        child: invite != null
+            ? JoinTrainerView(
+                invite: invite,
+                error: _error,
+                onJoin: _joining ? null : () => _join(invite),
+                onOther: () => setState(() {
+                  _invite = null;
+                  _error = null;
+                }),
+              )
+            : AcceptCodeForm(
+                controller: _code,
+                error: _error,
+                onSubmit: _submit,
+                onBack: widget.onBack,
+              ),
       ),
     );
   }

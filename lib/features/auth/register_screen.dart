@@ -17,15 +17,27 @@ class AccountChoice {
   final String detail;
 }
 
+/// Managers and centers register only in a build made for a center:
+/// `--dart-define=SHOW_CENTER_ROLES=true`.
+const showCenterRoles = bool.fromEnvironment('SHOW_CENTER_ROLES');
+
 const accountChoices = [
   AccountChoice(
     type: 'client',
     title: 'Client',
-    detail: 'More than one center, separate data',
+    detail: 'You have an invite from your PT',
   ),
   AccountChoice(
-    type: 'trainer',
+    type: 'solo_trainer',
     title: 'PT',
+    detail: 'You invite your own clients',
+  ),
+];
+
+const centerChoices = [
+  AccountChoice(
+    type: 'trainer',
+    title: 'PT at a center',
     detail: 'One branch, many clients',
   ),
   AccountChoice(
@@ -44,11 +56,13 @@ class RegisterChoiceScreen extends StatelessWidget {
   const RegisterChoiceScreen({
     required this.onChoice,
     required this.onBack,
+    this.centerRoles = showCenterRoles,
     super.key,
   });
 
   final ValueChanged<AccountChoice> onChoice;
   final VoidCallback onBack;
+  final bool centerRoles;
 
   @override
   Widget build(BuildContext context) {
@@ -67,11 +81,14 @@ class RegisterChoiceScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const Text(
-              'A menu opens only after an invite.',
+              'A PT starts right away. A client joins with an invite.',
               style: TextStyle(color: AppColors.muted, fontSize: 16),
             ),
             const SizedBox(height: 24),
-            for (final choice in accountChoices) ...[
+            for (final choice in [
+              ...accountChoices,
+              if (centerRoles) ...centerChoices,
+            ]) ...[
               _Choice(choice: choice, onTap: () => onChoice(choice)),
               const SizedBox(height: 12),
             ],
@@ -195,7 +212,7 @@ class _RegisterAccountScreenState extends State<RegisterAccountScreen> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Client, PT, or manager. No menu yet.',
+              'Next, you enter your invite.',
               style: TextStyle(color: AppColors.muted, fontSize: 16),
             ),
             const SizedBox(height: 24),

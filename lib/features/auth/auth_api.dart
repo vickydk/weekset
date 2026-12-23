@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../client/domain/trainer_invite.dart';
 import '../home/home_card.dart';
 import '../schedule/availability_week.dart';
 import '../schedule/client_week.dart';
@@ -9,6 +10,7 @@ import '../schedule/history_page.dart';
 import '../schedule/inbox.dart';
 import '../schedule/session_log.dart';
 import '../exercise/exercise_library.dart';
+import '../trainer/domain/clients_page.dart';
 
 /// The signed-in person. Memberships decide whether a menu opens.
 class Profile {
@@ -249,6 +251,135 @@ class AuthApi {
       'branch_name': branchName,
       'timezone': timezone,
     });
+  }
+
+  /// A PT without a center. They own a small workspace and train there.
+  Future<AuthSession> openWorkspace({
+    required String email,
+    required String password,
+    required String displayName,
+    required String workplaceName,
+    required String timezone,
+  }) {
+    return _session('POST', '/v1/trainer-workspaces', {
+      'email': email,
+      'password': password,
+      'display_name': displayName,
+      'workplace_name': workplaceName,
+      'timezone': timezone,
+    });
+  }
+
+  /// The PT's clients. The invites are null when a center manages the clients.
+  Future<ClientsPage> clientsPage({
+    required String accessToken,
+    String? centerId,
+  }) async {
+    final clients = await _authed(
+      'GET',
+      '/v1/clients',
+      accessToken,
+      centerId: centerId,
+    );
+    if (clients.statusCode != 200) {
+      throw AuthException(_errorMessage(clients, 'unexpected error'));
+    }
+    final invites = await _authed(
+      'GET',
+      '/v1/client-invites',
+      accessToken,
+      centerId: centerId,
+    );
+    if (invites.statusCode != 200 && invites.statusCode != 404) {
+      throw AuthException(_errorMessage(invites, 'unexpected error'));
+    }
+    final rows = jsonDecode(clients.body) as Map<String, dynamic>;
+    final open = jsonDecode(invites.body) as Map<String, dynamic>;
+    return ClientsPage(
+      clients: [
+        for (final raw in rows['clients'] as List<dynamic>? ?? [])
+          ClientRow.fromJson(raw as Map<String, dynamic>),
+      ],
+      invites: invites.statusCode == 404
+          ? null
+          : [
+              for (final raw in open['invites'] as List<dynamic>? ?? [])
+                OpenClientInvite.fromJson(raw as Map<String, dynamic>),
+            ],
+    );
+  }
+
+  Future<NewClientInvite> inviteClient({
+    required String accessToken,
+    required String clientName,
+    String? centerId,
+  }) async {
+    final response = await _authed(
+      'POST',
+      '/v1/client-invites',
+      accessToken,
+      centerId: centerId,
+      body: {'client_name': clientName},
+    );
+    if (response.statusCode != 201) {
+      throw AuthException(_errorMessage(response, 'unexpected error'));
+    }
+    return NewClientInvite.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
+  }
+
+  Future<void> revokeClientInvite({
+    required String accessToken,
+    required String id,
+    String? centerId,
+  }) async {
+    final response = await _authed(
+      'DELETE',
+      '/v1/client-invites/$id',
+      accessToken,
+      centerId: centerId,
+    );
+    // Not found means it was used or cancelled already. The list reloads.
+    if (response.statusCode != 204 && response.statusCode != 404) {
+      throw AuthException(_errorMessage(response, 'unexpected error'));
+    }
+  }
+
+  /// Who the invite connects to. It does not join yet.
+  Future<TrainerInvite> previewTrainerInvite(String token) async {
+    final response = await _client.get(
+      Uri.parse('$baseUrl/v1/client-invites/preview?token=$token'),
+    );
+    if (response.statusCode != 200) {
+      throw AuthException(
+        _errorMessage(response, 'invite is not valid'),
+        status: response.statusCode,
+      );
+    }
+    final json = jsonDecode(response.body) as Map<String, dynamic>;
+    return TrainerInvite(
+      token: token,
+      trainerName: json['trainer_name'] as String? ?? '',
+      workplaceName: json['workplace_name'] as String? ?? '',
+    );
+  }
+
+  Future<void> acceptTrainerInvite({
+    required String accessToken,
+    required String token,
+  }) async {
+    final response = await _authed(
+      'POST',
+      '/v1/client-invites/accept',
+      accessToken,
+      body: {'token': token},
+    );
+    if (response.statusCode == 204) return;
+    throw AuthException(
+      _errorMessage(response, 'invite is not valid'),
+      status: response.statusCode,
+    );
   }
 
   Future<Map<String, dynamic>> addBranch({

@@ -13,9 +13,24 @@ WidgetbookFolder authFolder() {
         name: 'Register choices',
         useCases: [
           WidgetbookUseCase(
-            name: 'client, PT, manager, center',
-            builder: (context) =>
-                _frame(RegisterChoiceScreen(onChoice: (_) {}, onBack: () {})),
+            name: 'client and PT',
+            builder: (context) => _frame(
+              RegisterChoiceScreen(
+                onChoice: (_) {},
+                onBack: () {},
+                centerRoles: false,
+              ),
+            ),
+          ),
+          WidgetbookUseCase(
+            name: 'with center roles',
+            builder: (context) => _frame(
+              RegisterChoiceScreen(
+                onChoice: (_) {},
+                onBack: () {},
+                centerRoles: true,
+              ),
+            ),
           ),
         ],
       ),

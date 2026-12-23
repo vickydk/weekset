@@ -8,6 +8,7 @@ import '../../core/widgets/week_mark.dart';
 import '../center/center_register_screen.dart';
 import '../people/people_screen.dart';
 import '../shell/role_shell.dart';
+import '../trainer/presentation/trainer_register_screen.dart';
 
 export '../shell/role_shell.dart' show RoleShell;
 import 'login_screen.dart';
@@ -16,7 +17,7 @@ import 'reset_screen.dart';
 import 'session_controller.dart';
 import 'welcome_screen.dart';
 
-enum _Step { welcome, login, reset, choices, account, center, code }
+enum _Step { welcome, login, reset, choices, account, trainer, center, code }
 
 /// Chooses welcome, locked, suspended, or the role shell from /v1/me.
 class AuthGate extends StatefulWidget {
@@ -46,7 +47,10 @@ class _AuthGateState extends State<AuthGate> {
         }
         if (session.gate == Gate.locked) {
           if (_step == _Step.code) {
-            return AcceptCodeScreen(session: session);
+            return AcceptCodeScreen(
+              session: session,
+              onBack: () => setState(() => _step = _Step.welcome),
+            );
           }
           return LockedScreen(
             onHaveCode: () => setState(() => _step = _Step.code),
@@ -63,6 +67,8 @@ class _AuthGateState extends State<AuthGate> {
           );
         }
         if (session.gate == Gate.shell) {
+          // Signing out leads to the log in form, not back to a finished one.
+          _step = _Step.login;
           return RoleShell(session: session);
         }
         return switch (_step) {
@@ -83,12 +89,20 @@ class _AuthGateState extends State<AuthGate> {
             onBack: () => setState(() => _step = _Step.welcome),
             onChoice: (choice) => setState(() {
               _choice = choice;
-              _step = choice.type == 'center' ? _Step.center : _Step.account;
+              _step = switch (choice.type) {
+                'solo_trainer' => _Step.trainer,
+                'center' => _Step.center,
+                _ => _Step.account,
+              };
             }),
           ),
           _Step.account => RegisterAccountScreen(
             choice: _choice!,
             session: session,
+          ),
+          _Step.trainer => TrainerRegisterScreen(
+            session: session,
+            onBack: () => setState(() => _step = _Step.choices),
           ),
           _Step.center => CenterRegisterScreen(session: session),
           _Step.code => AcceptCodeScreen(session: session),

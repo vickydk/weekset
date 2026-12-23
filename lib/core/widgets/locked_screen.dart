@@ -34,7 +34,7 @@ class LockedScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               const Text(
-                'There is no menu until a manager, or the fitness center, sends a code.',
+                'Your week opens with an invite. Your PT or your fitness center sends it.',
                 style: TextStyle(
                   color: AppColors.muted,
                   fontSize: 16,

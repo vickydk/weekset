@@ -4,7 +4,7 @@ This is **Weekset**: a Flutter/Dart app that ships **Android and iOS from one co
 
 Assistants must follow this file. Do not invent a second stack (React Native, native-only, web, desktop) unless the user explicitly asks. Prefer small, reviewable changes. Match existing code once the Flutter project exists.
 
-Canonical product context: [Weekset on Notion](https://app.notion.com/p/c9f885f46cd582c0ae6f811d74793e03). One fitness center, many trainers, many clients. A client has one trainer. Phase 1 is access, the shared week, the session log, and the solo day. The center grants roles. Workout notes stay between the client and their trainer.
+Canonical product context: [Weekset on Notion](https://app.notion.com/p/c9f885f46cd582c0ae6f811d74793e03). A PT starts alone in their own workspace, or belongs to a fitness center with many trainers and many clients. At one center a client has one trainer. Phase 1 is access, the shared week, the session log, and the solo day. A center grants its roles; a PT without a center invites their own clients. Manager and center registration shows only with `--dart-define=SHOW_CENTER_ROLES=true`. Workout notes stay between the client and their trainer.
 
 These working rules come from STRAOUR. The product does not. Do not copy STRAOUR features (rides, maps, garage, Firebase Auth) into this repo.
 
@@ -18,7 +18,7 @@ These working rules come from STRAOUR. The product does not. Do not copy STRAOUR
 | Language | Dart (null-safe) |
 | UI | Flutter widgets; catalogue new UI in Widgetbook |
 | Auth | Email and password. Access token plus rotating refresh token, in secure storage |
-| Backend | Weekset API (`API_BASE_URL`); JSON over HTTPS |
+| Backend | Weekset API (`--dart-define=API_URL=…`); JSON over HTTPS |
 | Docs | `README.md` (product, when present), this file (how to work), `CLAUDE.md` (pointer here), the Notion page (scope) |
 
 Intended layout after `flutter create` (adjust names only if the repo already differs):

@@ -429,10 +429,12 @@ class AcceptCodeForm extends StatelessWidget {
     required this.onSubmit,
     this.controller,
     this.error,
+    this.onBack,
     super.key,
   });
 
   final VoidCallback onSubmit;
+  final VoidCallback? onBack;
   final TextEditingController? controller;
   final String? error;
 
@@ -451,7 +453,7 @@ class AcceptCodeForm extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         const Text(
-          'The code is for this account. It opens one center.',
+          'Paste the code, or the whole message from your PT.',
           style: TextStyle(color: AppColors.muted, fontSize: 16),
         ),
         const SizedBox(height: 24),
@@ -469,6 +471,8 @@ class AcceptCodeForm extends StatelessWidget {
         ],
         const SizedBox(height: 24),
         PrimaryButton(label: 'Join', onPressed: onSubmit),
+        if (onBack != null)
+          TextButton(onPressed: onBack, child: const Text('Back')),
       ],
     );
   }
