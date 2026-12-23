@@ -21,7 +21,6 @@ class SessionBackend extends Backend {
   ]) => session.api.call(
     method,
     path,
-    accessToken: session.accessToken ?? '',
     centerId: centerId,
     branchId: branchId,
     body: body,

@@ -75,8 +75,10 @@ class LogDrafts {
         await remove(id);
         sent++;
       } on AuthException catch (err) {
-        // A refused log stays for the trainer. No signal ends this round.
-        if (err.status == null) return sent;
+        // A refused log stays for the trainer. No signal, a server in trouble
+        // or an ended session ends this round.
+        final status = err.status ?? 500;
+        if (status >= 500 || status == 401) return sent;
       } on Object {
         return sent;
       }

@@ -1,1 +1,4 @@
 #include "Generated.xcconfig"
+// Replaced by SignIn.xcconfig, which stays out of the repository.
+GOOGLE_REVERSED_CLIENT_ID=weekset-google-off
+#include? "SignIn.xcconfig"

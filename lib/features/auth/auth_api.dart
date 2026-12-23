@@ -110,26 +110,6 @@ class Membership {
   }
 }
 
-class AuthSession {
-  const AuthSession({
-    required this.accessToken,
-    required this.refreshToken,
-    required this.profile,
-  });
-
-  final String accessToken;
-  final String refreshToken;
-  final Profile profile;
-
-  factory AuthSession.fromJson(Map<String, dynamic> json) {
-    return AuthSession(
-      accessToken: json['access_token'] as String? ?? '',
-      refreshToken: json['refresh_token'] as String? ?? '',
-      profile: Profile.fromJson(json),
-    );
-  }
-}
-
 class AuthException implements Exception {
   const AuthException(this.message, {this.status, this.code = ''});
   final String message;
@@ -157,58 +137,62 @@ class AuthApi {
   final http.Client _client;
   final String baseUrl;
 
-  /// Called when a signed-in request gets 401. Returns a new access token, or
-  /// null when the person has to log in again.
-  Future<String?> Function(String expired)? onExpired;
+  /// The sign-in token of the person. [fresh] asks for a new one.
+  Future<String?> Function({bool fresh})? idToken;
 
-  Future<AuthSession> register({
-    required String email,
-    required String password,
+  /// Called when the API refuses even a fresh token.
+  Future<void> Function()? onEnded;
+
+  /// The account of the signed-in person. The code is `no_account` for
+  /// somebody who has none yet.
+  Future<Profile> login() async =>
+      Profile.fromJson(await call('POST', '/v1/auth/login'));
+
+  Future<Profile> signup({
     required String displayName,
     required String accountType,
-  }) {
-    return _session('POST', '/v1/auth/register', {
-      'email': email,
-      'password': password,
-      'display_name': displayName,
-      'account_type': accountType,
-    });
-  }
+  }) async => Profile.fromJson(
+    await call(
+      'POST',
+      '/v1/auth/signup',
+      body: {'display_name': displayName, 'account_type': accountType},
+    ),
+  );
 
-  Future<AuthSession> openCenter({
-    required String email,
-    required String password,
+  Future<Profile> openCenter({
     required String displayName,
     required String centerName,
     required String branchName,
     required String timezone,
-  }) {
-    return _session('POST', '/v1/fitness-centers', {
-      'email': email,
-      'password': password,
-      'display_name': displayName,
-      'center_name': centerName,
-      'branch_name': branchName,
-      'timezone': timezone,
-    });
-  }
+  }) async => Profile.fromJson(
+    await call(
+      'POST',
+      '/v1/fitness-centers',
+      body: {
+        'display_name': displayName,
+        'center_name': centerName,
+        'branch_name': branchName,
+        'timezone': timezone,
+      },
+    ),
+  );
 
   /// A trainer without a center. They own a small workspace and train there.
-  Future<AuthSession> openWorkspace({
-    required String email,
-    required String password,
+  Future<Profile> openWorkspace({
     required String displayName,
     required String workplaceName,
     required String timezone,
-  }) {
-    return _session('POST', '/v1/trainer-workspaces', {
-      'email': email,
-      'password': password,
-      'display_name': displayName,
-      'workplace_name': workplaceName,
-      'timezone': timezone,
-    });
-  }
+  }) async => Profile.fromJson(
+    await call(
+      'POST',
+      '/v1/trainer-workspaces',
+      body: {
+        'display_name': displayName,
+        'workplace_name': workplaceName,
+        'timezone': timezone,
+      },
+    ),
+  );
 
   /// Who the invite connects to. It does not join yet.
   Future<TrainerInvite> previewTrainerInvite(String token) async {
@@ -231,19 +215,8 @@ class AuthApi {
     );
   }
 
-  Future<void> acceptTrainerInvite({
-    required String accessToken,
-    required String token,
-  }) async {
-    final response = await _authed(
-      'POST',
-      '/v1/client-invites/accept',
-      accessToken,
-      body: {'token': token},
-    );
-    if (response.statusCode == 204) return;
-    throw _failure(response, 'invite is not valid');
-  }
+  Future<void> acceptTrainerInvite(String token) =>
+      call('POST', '/v1/client-invites/accept', body: {'token': token});
 
   Future<void> acceptInvite(String code) async {
     final response = await _send('POST', '/v1/invites/accept', {'code': code});
@@ -256,7 +229,6 @@ class AuthApi {
   Future<Map<String, dynamic>> call(
     String method,
     String path, {
-    required String accessToken,
     String? centerId,
     String? branchId,
     Object? body,
@@ -264,7 +236,6 @@ class AuthApi {
     final response = await _authed(
       method,
       path,
-      accessToken,
       centerId: centerId,
       branchId: branchId,
       body: body,
@@ -276,71 +247,7 @@ class AuthApi {
     return jsonDecode(response.body) as Map<String, dynamic>;
   }
 
-  Future<void> resetPassword({
-    required String token,
-    required String password,
-  }) async {
-    final response = await _send('POST', '/v1/auth/password/reset', {
-      'token': token,
-      'password': password,
-    });
-    if (response.statusCode != 204) {
-      throw _failure(response, 'unexpected error');
-    }
-  }
-
-  Future<AuthSession> login({required String email, required String password}) {
-    return _session('POST', '/v1/auth/login', {
-      'email': email,
-      'password': password,
-    });
-  }
-
-  Future<AuthSession> refresh(String refreshToken) {
-    return _session('POST', '/v1/auth/refresh', {
-      'refresh_token': refreshToken,
-    });
-  }
-
-  Future<void> logout(String refreshToken) async {
-    await _send('POST', '/v1/auth/logout', {'refresh_token': refreshToken});
-  }
-
-  Future<void> forgot(String email) async {
-    await _send('POST', '/v1/auth/password/forgot', {'email': email});
-  }
-
-  Future<Profile> me(String accessToken) async {
-    final response = await _authed('GET', '/v1/me', accessToken);
-    if (response.statusCode == 401) {
-      throw const AuthException('unauthorized', status: 401);
-    }
-    if (response.statusCode != 200) {
-      throw const AuthException('unexpected error');
-    }
-    return Profile.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
-  }
-
-  Future<AuthSession> _session(
-    String method,
-    String path,
-    Map<String, Object> body,
-  ) async {
-    final response = await _send(method, path, body);
-    if (response.statusCode == 401) {
-      throw const AuthException(
-        'That email or password is not right.',
-        status: 401,
-        code: 'unauthorized',
-      );
-    }
-    if (response.statusCode != 200 && response.statusCode != 201) {
-      throw _failure(response, 'unexpected error');
-    }
-    return AuthSession.fromJson(
-      jsonDecode(response.body) as Map<String, dynamic>,
-    );
-  }
+  Future<Profile> me() async => Profile.fromJson(await call('GET', '/v1/me'));
 
   Future<http.Response> _send(
     String method,
@@ -356,12 +263,11 @@ class AuthApi {
         .timeout(_patience);
   }
 
-  /// Sends a signed-in request. An expired token is renewed once, and the
+  /// Sends a signed-in request. A refused token is renewed once, and the
   /// request is sent again. The API refused the first one before doing any work.
   Future<http.Response> _authed(
     String method,
-    String path,
-    String accessToken, {
+    String path, {
     String? branchId,
     String? centerId,
     Object? body,
@@ -386,11 +292,22 @@ class AuthApi {
       return sent.timeout(_patience);
     }
 
-    final response = await send(accessToken);
-    if (response.statusCode != 401) return response;
-    final renewed = await onExpired?.call(accessToken);
-    if (renewed == null) return response;
-    return send(renewed);
+    final token = await idToken?.call();
+    if (token != null) {
+      final response = await send(token);
+      if (response.statusCode != 401) return response;
+      final renewed = await idToken?.call(fresh: true);
+      if (renewed != null) {
+        final second = await send(renewed);
+        if (second.statusCode != 401) return second;
+      }
+    }
+    await onEnded?.call();
+    throw const AuthException(
+      'unauthorized',
+      status: 401,
+      code: 'unauthorized',
+    );
   }
 
   AuthException _failure(http.Response response, String fallback) {

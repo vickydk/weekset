@@ -164,6 +164,8 @@ class PrivacyPage extends StatelessWidget {
         ],
         const SizedBox(height: 8),
         Text(l10n.privacyPhone, style: rowQuiet),
+        const SizedBox(height: 8),
+        Text(l10n.privacySignIn, style: rowQuiet),
       ],
     );
   }

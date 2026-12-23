@@ -64,6 +64,8 @@ class AccountActions {
 
   /// Reads the name and the memberships again.
   final Future<void> Function()? reload;
+
+  /// Null for somebody who signs in only with Google or Apple.
   final Future<void> Function(String current, String next)? changePassword;
   final void Function(String id)? selectCenter;
   final void Function(String id)? selectBranch;

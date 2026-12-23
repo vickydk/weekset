@@ -51,13 +51,13 @@ timetable shows hours without the workout note.
   Invites work once, for seven days.
 - Access also comes from a trainer's invite, not only from a center.
 - Reminders one day and two hours before a session come from the client's
-  phone. Push alerts for schedule changes need Firebase, and Firebase is used
-  for nothing else. A locked phone shows only the hour and the trainer's name.
+  phone. Firebase signs people in and sends push alerts for schedule changes.
+  A locked phone shows only the hour and the trainer's name.
 - A center can have several branches; a trainer belongs to a branch.
 
 ## Capabilities and Constraints
 
-- Phase 1: access (email and password, invites, roles), the shared week
+- Phase 1: access (email and password, Google, Apple, invites, roles), the shared week
   (open/closed hours, requests, fixed week), the session log, and the solo
   day (movements from a library of twelve, each with room for a
   silent demo loop; the loops themselves are not made yet).

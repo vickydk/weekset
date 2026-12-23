@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:weekset/core/config/app_config.dart';
+import 'package:weekset/core/firebase/firebase_settings.dart';
 
 const password = 'weekset-device-test';
 
@@ -29,6 +30,9 @@ class Club {
     final host = Uri.parse(AppConfig.apiUrl).host;
     if (!const {'localhost', '127.0.0.1', '10.0.2.2'}.contains(host)) {
       throw StateError('This test makes accounts. Run it on a local API only.');
+    }
+    if (FirebaseSettings.emulator.isEmpty) {
+      throw StateError('Run it with FIREBASE_AUTH_EMULATOR. See README.md.');
     }
     return Club._('${DateTime.now().millisecondsSinceEpoch}');
   }
@@ -59,39 +63,45 @@ class Club {
     return json is Map<String, dynamic> ? json : {'rows': json};
   }
 
-  void _keep(String who, Map<String, dynamic> session) {
-    _tokens[who] = session['access_token'] as String;
-    ids[who] = session['id'] as String;
-  }
-
-  Future<void> openCenter() async => _keep(
-    'Ada',
-    await call(
-      'POST',
-      '/v1/fitness-centers',
-      body: {
-        'email': email('Ada'),
-        'password': password,
-        'display_name': 'Ada',
-        'center_name': 'Harbor Club',
-        'branch_name': 'Downtown',
-        'timezone': timezone,
-      },
-    ),
-  );
-
-  Future<void> register(String who, String type) async => _keep(
-    who,
-    await call(
-      'POST',
-      '/v1/auth/register',
-      body: {
+  /// The person gets a Firebase account first, as the app does it.
+  Future<void> _create(
+    String who,
+    String path,
+    Map<String, Object> body,
+  ) async {
+    final request = await _http.postUrl(
+      Uri.parse(
+        'http://${FirebaseSettings.emulator}/identitytoolkit.googleapis.com'
+        '/v1/accounts:signUp?key=demo',
+      ),
+    );
+    request.headers.contentType = ContentType.json;
+    request.write(
+      jsonEncode({
         'email': email(who),
         'password': password,
-        'display_name': who,
-        'account_type': type,
-      },
-    ),
+        'returnSecureToken': true,
+      }),
+    );
+    final response = await request.close();
+    final text = await utf8.decodeStream(response);
+    if (response.statusCode != 200) throw StateError('Firebase: $text');
+    _tokens[who] = (jsonDecode(text) as Map)['idToken'] as String;
+    final account = await call('POST', path, who: who, body: body);
+    ids[who] = account['id'] as String;
+  }
+
+  Future<void> openCenter() => _create('Ada', '/v1/fitness-centers', {
+    'display_name': 'Ada',
+    'center_name': 'Harbor Club',
+    'branch_name': 'Downtown',
+    'timezone': timezone,
+  });
+
+  Future<void> register(String who, String type) => _create(
+    who,
+    '/v1/auth/signup',
+    {'display_name': who, 'account_type': type},
   );
 
   Future<String> branchId(String name) async {

@@ -15,10 +15,10 @@ abstract final class AppConfig {
 
   /// Why this build must not start, or null. A build for real people never
   /// falls back to a developer's machine and never sends tokens in the open.
-  static String? get problem => problemWith(
-    apiUrl: _apiUrl,
-    strict: kReleaseMode || environment != 'development',
-  );
+  static String? get problem => problemWith(apiUrl: _apiUrl, strict: strict);
+
+  /// A build for real people.
+  static bool get strict => kReleaseMode || environment != 'development';
 
   static String? problemWith({required String apiUrl, required bool strict}) {
     if (!strict) return null;

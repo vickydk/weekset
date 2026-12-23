@@ -103,10 +103,11 @@ class AccountButtons extends StatelessWidget {
       children: [
         for (final (label, action) in [
           (l10n.editName, () => open<void>(context, EditNamePage(desk: desk))),
-          (
-            l10n.changePassword,
-            () => open<void>(context, ChangePasswordPage(desk: desk)),
-          ),
+          if (desk.account.changePassword != null)
+            (
+              l10n.changePassword,
+              () => open<void>(context, ChangePasswordPage(desk: desk)),
+            ),
           (l10n.signOut, () => signOut(context, desk)),
         ])
           Padding(

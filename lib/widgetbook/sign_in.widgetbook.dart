@@ -8,12 +8,13 @@ import '../features/auth/login_screen.dart';
 import '../features/auth/register_screen.dart';
 import '../features/auth/reset_screen.dart';
 import '../features/auth/session_controller.dart';
-import '../features/auth/token_store.dart';
+import '../features/auth/sign_in.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/center/center_register_screen.dart';
 import '../features/trainer/presentation/trainer_register_screen.dart';
 import '../core/storage/local_store.dart';
 import 'sample_club.dart';
+import 'sample_sign_in.dart';
 
 class _Api extends AuthApi {
   _Api({this.valid = true}) : super(baseUrl: 'http://api.invalid');
@@ -30,20 +31,84 @@ class _Api extends AuthApi {
       : throw const AuthException('used', status: 400, code: 'invite_used');
 }
 
-SessionController _session({bool valid = true}) => SessionController(
-  api: _Api(valid: valid),
-  tokens: MemoryTokenStore(),
+SessionController _session({bool valid = true, bool buttons = false}) =>
+    SessionController(
+      api: _Api(valid: valid),
+      signIn: SampleSignIn(hasGoogle: buttons, hasApple: buttons),
+      store: MemoryLocalStore(),
+    );
+
+/// Somebody who came back from Google and has no account yet.
+SessionController _newcomer() => SessionController(
+  api: _Api(),
+  signIn: SampleSignIn(
+    current: const SignedInPerson(
+      id: 'maya',
+      email: 'maya@harbor.club',
+      name: 'Maya Chen',
+    ),
+    hasGoogle: true,
+  ),
   store: MemoryLocalStore(),
-);
+)..gate = Gate.newcomer;
 
 /// Every page before a person is signed in.
 final List<SamplePage> signInPages = [
-  ('Welcome', () => WelcomeScreen(onLogIn: () {}, onCreateAccount: () {})),
+  (
+    'Welcome',
+    () => WelcomeScreen(
+      session: _session(),
+      onLogIn: () {},
+      onCreateAccount: () {},
+    ),
+  ),
+  (
+    'Welcome, Google and Apple',
+    () => WelcomeScreen(
+      session: _session(buttons: true),
+      onLogIn: () {},
+      onCreateAccount: () {},
+    ),
+  ),
   ('Log in', () => LoginScreen(session: _session(), onForgot: () {})),
   ('Create account', () => RegisterChoiceScreen(onChoice: (_) {})),
   (
     'Create account, center roles',
     () => RegisterChoiceScreen(onChoice: (_) {}, centerRoles: true),
+  ),
+  (
+    'Signed in, no account yet',
+    () => RegisterChoiceScreen(
+      onChoice: (_) {},
+      email: 'maya@harbor.club',
+      onSignOut: () {},
+    ),
+  ),
+  (
+    'Trainer starts alone, after Google',
+    () => TrainerRegisterScreen(
+      session: _newcomer(),
+      onLogIn: () {},
+      offset: const Duration(hours: 7),
+    ),
+  ),
+  (
+    'Join a trainer, Google and Apple',
+    () => JoinTrainerPage(
+      session: _session(buttons: true),
+      token: 'sample',
+      onLogIn: () {},
+      onHaveCode: () {},
+    ),
+  ),
+  (
+    'Join a trainer, after Google',
+    () => JoinTrainerPage(
+      session: _newcomer(),
+      token: 'sample',
+      onLogIn: () {},
+      onHaveCode: () {},
+    ),
   ),
   (
     'Your account',
@@ -80,11 +145,7 @@ final List<SamplePage> signInPages = [
     ),
   ),
   ('Join with a code', () => CodeScreen(session: _session())),
-  ('Reset password', () => ResetPasswordScreen(api: _Api())),
-  (
-    'New password',
-    () => NewPasswordScreen(api: _Api(), token: 'sample', onDone: () {}),
-  ),
+  ('Reset password', () => ResetPasswordScreen(signIn: SampleSignIn())),
   ('Account ready', () => LockedScreen(onHaveCode: () {}, onSignOut: () {})),
   (
     'Membership paused',

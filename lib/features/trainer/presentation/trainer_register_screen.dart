@@ -4,8 +4,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/page_frame.dart';
 import '../../../core/widgets/primary_button.dart';
-import '../../auth/login_screen.dart';
 import '../../auth/session_controller.dart';
+import '../../auth/sign_in_buttons.dart';
 import '../domain/timezone_guess.dart';
 
 /// A trainer starts alone. They land on Today and invite their own clients.
@@ -29,10 +29,8 @@ class TrainerRegisterScreen extends StatefulWidget {
 
 class _TrainerRegisterScreenState extends State<TrainerRegisterScreen>
     with Acting {
-  final _name = TextEditingController();
+  late final _account = NewAccount(widget.session);
   final _workplace = TextEditingController();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
   late final _guess = timezoneFor(
     widget.offset ?? DateTime.now().timeZoneOffset,
   );
@@ -40,33 +38,29 @@ class _TrainerRegisterScreenState extends State<TrainerRegisterScreen>
 
   @override
   void dispose() {
-    _name.dispose();
+    _account.dispose();
     _workplace.dispose();
-    _email.dispose();
-    _password.dispose();
     _timezone.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     final l10n = context.l10n;
-    final problem = _name.text.trim().isEmpty
+    final problem = _account.displayName.isEmpty
         ? l10n.enterName
         : _workplace.text.trim().isEmpty
         ? l10n.enterWorkplace
-        : accountProblem(l10n, email: _email.text, password: _password.text) ??
+        : _account.problem(l10n) ??
               (_timezone.text.trim().isEmpty ? l10n.enterTimezone : null);
     if (problem != null) return refuse(problem);
-    await act(() async {
-      final session = await widget.session.api.openWorkspace(
-        email: _email.text.trim(),
-        password: _password.text,
-        displayName: _name.text.trim(),
+    await act(
+      () => widget.session.openWorkspace(
+        account: _account.account,
+        displayName: _account.displayName,
         workplaceName: _workplace.text.trim(),
         timezone: _timezone.text.trim(),
-      );
-      await widget.session.adopt(session);
-    });
+      ),
+    );
   }
 
   @override
@@ -82,25 +76,18 @@ class _TrainerRegisterScreenState extends State<TrainerRegisterScreen>
           label: l10n.createAccount,
           onPressed: busy ? null : _submit,
         ),
-        TextLink(label: l10n.haveAccount, onPressed: widget.onLogIn),
+        if (widget.session.newcomer == null)
+          TextLink(label: l10n.haveAccount, onPressed: widget.onLogIn),
       ],
       children: [
-        AppTextField(
-          label: l10n.yourName,
-          hint: 'Alex Rivera',
-          controller: _name,
-          autofill: AutofillHints.name,
-        ),
+        NameField(controller: _account.name, hint: 'Alex Rivera'),
         const SizedBox(height: 16),
         AppTextField(
           label: l10n.whereYouTrain,
           hint: 'Harbor Club',
           controller: _workplace,
         ),
-        const SizedBox(height: 16),
-        EmailField(controller: _email),
-        const SizedBox(height: 16),
-        NewPasswordField(controller: _password),
+        ..._account.credentials,
         // The phone's offset names the zone in Indonesia. Elsewhere it is typed.
         if (_guess.isEmpty) ...[
           const SizedBox(height: 16),

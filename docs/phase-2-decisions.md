@@ -13,6 +13,12 @@ agree, the API won.
 - Drafts belong to one person. Signing out with unsent work asks first, then deletes it. A session that the API ends keeps it.
 - Manager and center registration stays hidden behind `SHOW_CENTER_ROLES`.
 
+- Firebase signs people in, as in STRAOUR: email and password, Google, and Apple on an iPhone. The API stores no password.
+- Somebody new from Google or Apple chooses a role before anything else. Their name is filled in.
+- An invite never joins by itself. After Google the client still taps "Join".
+- A password reset goes through Firebase's own web page. The app never says if an email has an account.
+- When the API cannot check a sign-in, the app says "No connection" and keeps the person signed in.
+
 ## The week
 
 - A client cannot ask for an hour that has already started.
@@ -59,8 +65,8 @@ agree, the API won.
 These need the owner or a real phone.
 
 - [ ] A domain for invite and password links, and hosting for the API
-- [ ] An email provider for password resets
-- [ ] Apple, Google and Firebase accounts, the signing key, and the iOS push entitlement
+- [ ] A Firebase project with email, Google and Apple turned on. It also sends the password emails
+- [ ] Apple and Google accounts, the signing key, and the iOS push entitlement
 - [ ] Demo loops for the movements, with a licence or our own recording
 - [ ] A trainer reads the Indonesian words and confirms the 12-hour limit
 - [ ] The club manager approves the pilot

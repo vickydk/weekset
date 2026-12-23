@@ -10,6 +10,7 @@ import '../client/domain/trainer_invite.dart';
 import 'auth_api.dart';
 import 'login_screen.dart';
 import 'session_controller.dart';
+import 'sign_in_buttons.dart';
 
 /// Opens a trainer's invite: for a new person, for a client who has an account,
 /// and for somebody who cannot use it.
@@ -32,17 +33,21 @@ class JoinTrainerPage extends StatefulWidget {
 }
 
 class _JoinTrainerPageState extends State<JoinTrainerPage> with Acting {
-  final _name = TextEditingController();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
+  late final _account = NewAccount(widget.session);
   bool _refused = false;
 
   @override
   void dispose() {
-    _name.dispose();
-    _email.dispose();
-    _password.dispose();
+    _account.dispose();
     super.dispose();
+  }
+
+  /// Google may know the name, and the page then asks for nothing else.
+  Future<bool> _signInAnd(Future<void> Function() job) async {
+    final done = await act(job);
+    final name = widget.session.newcomer?.name ?? '';
+    if (mounted && _account.displayName.isEmpty) _account.name.text = name;
+    return done;
   }
 
   void _leave() => widget.session.openInvite(null);
@@ -58,12 +63,7 @@ class _JoinTrainerPageState extends State<JoinTrainerPage> with Acting {
 
   Future<void> _join(TrainerInvite invite) async {
     if (widget.session.profile == null) {
-      final problem = accountProblem(
-        context.l10n,
-        name: _name.text,
-        email: _email.text,
-        password: _password.text,
-      );
+      final problem = _account.problem(context.l10n);
       if (problem != null) return refuse(problem);
     }
     await act(() async {
@@ -71,9 +71,8 @@ class _JoinTrainerPageState extends State<JoinTrainerPage> with Acting {
         // A second try finds the account that the first one made.
         if (widget.session.profile == null) {
           await widget.session.register(
-            email: _email.text.trim(),
-            password: _password.text,
-            displayName: _name.text.trim(),
+            account: _account.account,
+            displayName: _account.displayName,
             accountType: 'client',
           );
         }
@@ -98,7 +97,7 @@ class _JoinTrainerPageState extends State<JoinTrainerPage> with Acting {
             title: l10n.askNewLink,
             lead: '${l10n.inviteUsed}\n\n${l10n.inviteUsedNext}',
             actions: [
-              if (profile == null)
+              if (profile == null && widget.session.newcomer == null)
                 PrimaryButton(
                   label: l10n.logIn,
                   onPressed: () {
@@ -108,13 +107,14 @@ class _JoinTrainerPageState extends State<JoinTrainerPage> with Acting {
                 )
               else
                 PrimaryButton(label: l10n.continueLabel, onPressed: _leave),
-              CardButton(
-                label: l10n.haveCode,
-                onPressed: () {
-                  _leave();
-                  widget.onHaveCode();
-                },
-              ),
+              if (widget.session.newcomer == null)
+                CardButton(
+                  label: l10n.haveCode,
+                  onPressed: () {
+                    _leave();
+                    widget.onHaveCode();
+                  },
+                ),
             ],
           );
         }
@@ -132,6 +132,7 @@ class _JoinTrainerPageState extends State<JoinTrainerPage> with Acting {
           );
         }
         final name = firstName(invite.trainerName);
+        final signedOut = profile == null && widget.session.newcomer == null;
         return PageFrame(
           eyebrow: invite.workplaceName,
           title: l10n.joinTrainer(invite.trainerName),
@@ -144,22 +145,21 @@ class _JoinTrainerPageState extends State<JoinTrainerPage> with Acting {
               label: l10n.joinTrainer(name),
               onPressed: busy ? null : () => _join(invite),
             ),
-            if (profile == null)
+            if (signedOut) ...[
+              ...signInButtons(
+                context,
+                widget.session,
+                busy: busy,
+                act: _signInAnd,
+              ),
               TextLink(label: l10n.haveAccount, onPressed: widget.onLogIn),
+            ],
             TextLink(label: l10n.notNow, onPressed: _leave),
           ],
           children: [
             if (profile == null) ...[
-              AppTextField(
-                label: l10n.yourName,
-                hint: 'Maya Chen',
-                controller: _name,
-                autofill: AutofillHints.name,
-              ),
-              const SizedBox(height: 16),
-              EmailField(controller: _email),
-              const SizedBox(height: 16),
-              NewPasswordField(controller: _password),
+              NameField(controller: _account.name),
+              ..._account.credentials,
             ],
           ],
         );
@@ -205,6 +205,8 @@ class _CodeScreenState extends State<CodeScreen> with Acting {
           email: _email.text.trim(),
           password: _password.text,
         );
+        // They have no account yet. The page that asks for a role is open now.
+        if (widget.session.profile == null) return;
       }
       await widget.session.acceptCode(code);
     });

@@ -1,0 +1,8 @@
+// Copy to SignIn.xcconfig, next to this file.
+
+// "REVERSED_CLIENT_ID" from GoogleService-Info.plist.
+GOOGLE_REVERSED_CLIENT_ID=com.googleusercontent.apps.000000000000-example
+
+// Sign in with Apple. Needs a paid Apple Developer team and the capability on
+// the App ID, so remove this line while you have neither.
+CODE_SIGN_ENTITLEMENTS=Runner/Runner.entitlements

@@ -2,25 +2,31 @@ import 'package:flutter/foundation.dart';
 
 import '../client/domain/trainer_invite.dart';
 import 'auth_api.dart';
-import 'token_store.dart';
+import 'sign_in.dart';
 import '../../core/storage/local_store.dart';
 import '../session_log/drafts.dart';
 import '../../core/desk.dart';
 
-enum Gate { loading, offline, welcome, locked, suspended, shell }
+/// [newcomer] is signed in and has not chosen a role yet.
+enum Gate { loading, offline, welcome, newcomer, locked, suspended, shell }
 
-/// Decides welcome, locked, suspended, or a role shell from /v1/me.
+/// A new account with an email and a password.
+typedef EmailAccount = ({String email, String password});
+
+/// Decides welcome, locked, suspended, or a role shell from the account.
 class SessionController extends ChangeNotifier {
   SessionController({
     required this.api,
-    required this.tokens,
+    required this.signIn,
     LocalStore? store,
   }) : store = store ?? MemoryLocalStore() {
-    api.onExpired = _renew;
+    api
+      ..idToken = signIn.token
+      ..onEnded = _forget;
   }
 
   final AuthApi api;
-  final TokenStore tokens;
+  final SignIn signIn;
 
   /// Drafts and choices on this phone.
   final LocalStore store;
@@ -41,31 +47,26 @@ class SessionController extends ChangeNotifier {
 
   Gate gate = Gate.loading;
   Profile? profile;
-  String? _refresh;
-  String? accessToken;
-  Future<String?>? _renewing;
+
+  /// Somebody who signed in and only needs a role and a name.
+  SignedInPerson? get newcomer =>
+      gate == Gate.newcomer ? signIn.current : null;
 
   Future<void> restore() async {
     if (gate != Gate.loading) {
       gate = Gate.loading;
       notifyListeners();
     }
-    final stored = await tokens.read();
-    if (stored == null) {
-      gate = Gate.welcome;
-      notifyListeners();
-      return;
-    }
-    _refresh = stored.refresh;
-    accessToken = stored.access;
     try {
-      // An expired access token is renewed inside this call.
-      _open(await api.me(stored.access));
+      if (await signIn.restore() == null) {
+        gate = Gate.welcome;
+        notifyListeners();
+        return;
+      }
+      await _enter();
     } on AuthException catch (err) {
-      if (err.status != 401) return _offline();
-      // The renewal was refused and already signed the person out, or it got
-      // no answer and the session is kept.
-      if (_refresh != null) _offline();
+      // A refused sign-in already went back to the first page.
+      if (err.status != 401) _offline();
     } on Object {
       _offline();
     }
@@ -77,18 +78,33 @@ class SessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Ends the session on this phone. The API already refused its tokens.
+  /// Opens the account of the signed-in person, or asks a new one for a role.
+  Future<void> _enter() async {
+    try {
+      _open(await api.login());
+    } on AuthException catch (err) {
+      if (err.code != 'no_account') rethrow;
+      profile = null;
+      gate = Gate.newcomer;
+      notifyListeners();
+    }
+  }
+
+  /// Ends the session on this phone. The API already refused it.
   Future<void> _forget() async {
-    _refresh = null;
-    accessToken = null;
+    if (gate == Gate.welcome && signIn.current == null) return;
+    await _leave();
+    // Unsent logs stay for the same person. Alerts must not.
+    await _quietly(onForgotten);
+  }
+
+  Future<void> _leave() async {
+    await signIn.signOut();
     profile = null;
     selectedCenterId = null;
     selectedBranchId = null;
-    await tokens.clear();
     gate = Gate.welcome;
     notifyListeners();
-    // Unsent logs stay for the same person. Alerts must not.
-    await _quietly(onForgotten);
   }
 
   static Future<void> _quietly(Future<void> Function()? job) async {
@@ -99,86 +115,94 @@ class SessionController extends ChangeNotifier {
     }
   }
 
-  /// Trades the refresh token for a new pair. A refresh token works once, and
-  /// using it twice ends the session, so requests that expire together wait
-  /// for the same renewal.
-  Future<String?> _renew(String expired) {
-    final current = accessToken;
-    if (current != null && current != expired) return Future.value(current);
-    return _renewing ??= _trade().whenComplete(() => _renewing = null);
+  Future<void> login({required String email, required String password}) async {
+    await signIn.email(email, password);
+    await _enter();
   }
 
-  Future<String?> _trade() async {
-    final refresh = _refresh;
-    if (refresh == null) return null;
-    try {
-      final session = await api.refresh(refresh);
-      // The person signed out while the request was on its way.
-      if (_refresh != refresh) return null;
-      await _keep(session);
-      profile = session.profile;
-      return session.accessToken;
-    } on AuthException catch (err) {
-      if (err.status == 401 && _refresh == refresh) await _forget();
-      return null;
-    }
+  Future<void> continueWithGoogle() async {
+    if (await signIn.google()) await _enter();
+  }
+
+  Future<void> continueWithApple() async {
+    if (await signIn.apple()) await _enter();
   }
 
   Future<void> register({
-    required String email,
-    required String password,
     required String displayName,
     required String accountType,
-  }) async {
-    final session = await api.register(
-      email: email,
-      password: password,
+    EmailAccount? account,
+  }) => _create(
+    account,
+    () => api.signup(displayName: displayName, accountType: accountType),
+  );
+
+  Future<void> openWorkspace({
+    required String displayName,
+    required String workplaceName,
+    required String timezone,
+    EmailAccount? account,
+  }) => _create(
+    account,
+    () => api.openWorkspace(
       displayName: displayName,
-      accountType: accountType,
-    );
-    await _keep(session);
-    _open(session.profile);
+      workplaceName: workplaceName,
+      timezone: timezone,
+    ),
+  );
+
+  Future<void> openCenter({
+    required String displayName,
+    required String centerName,
+    required String branchName,
+    required String timezone,
+    EmailAccount? account,
+  }) => _create(
+    account,
+    () => api.openCenter(
+      displayName: displayName,
+      centerName: centerName,
+      branchName: branchName,
+      timezone: timezone,
+    ),
+  );
+
+  /// An account has two halves: the sign-in, and the role in Weekset. When the
+  /// second one fails, the next try finds the first and goes on from there.
+  Future<void> _create(
+    EmailAccount? account,
+    Future<Profile> Function() job,
+  ) async {
+    if (account != null) {
+      final now = signIn.current;
+      final same = now != null && now.email == account.email.toLowerCase();
+      if (!same) {
+        if (now != null) await signIn.signOut();
+        await signIn.register(account.email, account.password);
+      }
+    }
+    try {
+      _open(await job());
+    } on AuthException catch (err) {
+      // The first try arrived, and only its answer was lost.
+      if (err.code != 'already_registered') rethrow;
+      _open(await api.login());
+    }
   }
 
-  Future<void> login({required String email, required String password}) async {
-    await adopt(await api.login(email: email, password: password));
-  }
-
-  /// Ends the session here first. Drafts of this person go with it.
+  /// Ends the session here. Drafts of this person go with it.
   Future<void> signOut() async {
-    final refresh = _refresh;
     await _quietly(onSignOut);
     await dropDrafts(store);
-    await tokens.clear();
-    _refresh = null;
-    accessToken = null;
-    profile = null;
-    selectedCenterId = null;
-    selectedBranchId = null;
-    gate = Gate.welcome;
-    notifyListeners();
-    if (refresh != null) await _quietly(() => api.logout(refresh));
+    await _leave();
   }
 
-  /// A new password ends every session, so this phone logs in again.
-  Future<void> changePassword(String current, String next) async {
-    final email = profile?.email ?? '';
-    await api.call(
-      'POST',
-      '/v1/me/password',
-      accessToken: accessToken ?? '',
-      body: {'current_password': current, 'new_password': next},
-    );
-    await _keep(await api.login(email: email, password: next));
-  }
+  /// Other phones have to log in again. This one stays signed in.
+  Future<void> changePassword(String current, String next) =>
+      signIn.changePassword(current, next);
 
   /// Reads the name and the memberships again.
-  Future<void> reload() async => _open(await api.me(accessToken ?? ''));
-
-  Future<void> adopt(AuthSession session) async {
-    await _keep(session);
-    _open(session.profile);
-  }
+  Future<void> reload() async => _open(await api.me());
 
   String? selectedCenterId;
   String? selectedBranchId;
@@ -225,12 +249,9 @@ class SessionController extends ChangeNotifier {
   /// Connects this client to the trainer. Throws an [AuthException] when the
   /// API refuses the invite.
   Future<void> joinTrainer(TrainerInvite from) async {
-    await api.acceptTrainerInvite(
-      accessToken: accessToken ?? '',
-      token: from.token,
-    );
+    await api.acceptTrainerInvite(from.token);
     invite = null;
-    final next = await api.me(accessToken ?? '');
+    final next = await api.me();
     for (final row in next.memberships) {
       if (row.centerName == from.workplaceName) {
         selectedCenterId = row.fitnessCenterId;
@@ -238,14 +259,6 @@ class SessionController extends ChangeNotifier {
       }
     }
     _open(next);
-  }
-
-  Future<void> _keep(AuthSession session) async {
-    _refresh = session.refreshToken;
-    accessToken = session.accessToken;
-    await tokens.write(
-      StoredTokens(access: session.accessToken, refresh: session.refreshToken),
-    );
   }
 
   void _open(Profile next) {

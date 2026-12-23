@@ -11,11 +11,10 @@ import 'core/storage/local_store.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/auth_api.dart';
 import 'features/auth/auth_gate.dart';
-import 'features/auth/reset_screen.dart';
-import 'features/auth/secure_token_store.dart';
+import 'features/auth/firebase_sign_in.dart';
 import 'features/auth/session_backend.dart';
 import 'features/auth/session_controller.dart';
-import 'features/auth/token_store.dart';
+import 'features/auth/sign_in.dart';
 import 'features/reminders/push.dart';
 import 'features/reminders/reminders.dart';
 import 'features/shell/role_shell.dart';
@@ -23,7 +22,7 @@ import 'features/shell/role_shell.dart';
 class WeeksetApp extends StatefulWidget {
   const WeeksetApp({
     this.api,
-    this.tokens,
+    this.signIn,
     this.store,
     this.settings,
     this.reminders = const NoReminders(),
@@ -34,7 +33,9 @@ class WeeksetApp extends StatefulWidget {
   });
 
   final AuthApi? api;
-  final TokenStore? tokens;
+
+  /// Firebase when it is left out.
+  final SignIn? signIn;
   final LocalStore? store;
   final AppSettings? settings;
   final Reminders reminders;
@@ -56,7 +57,7 @@ class _WeeksetAppState extends State<WeeksetApp> with WidgetsBindingObserver {
   late final AppSettings _settings = widget.settings ?? AppSettings(_store);
   late final SessionController _session = SessionController(
     api: widget.api ?? AuthApi(),
-    tokens: widget.tokens ?? const SecureTokenStore(),
+    signIn: widget.signIn ?? FirebaseSignIn(),
     store: _store,
   );
 
@@ -65,7 +66,7 @@ class _WeeksetAppState extends State<WeeksetApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.onReady?.call(
-      () => _session.accessToken == null
+      () => _session.profile == null
           ? null
           : SessionBackend(_session, centerId: ''),
     );
@@ -87,28 +88,15 @@ class _WeeksetAppState extends State<WeeksetApp> with WidgetsBindingObserver {
 
   /// A link while the app is open.
   @override
-  Future<bool> didPushRouteInformation(RouteInformation information) async =>
-      _follow('${information.uri}');
+  Future<bool> didPushRouteInformation(RouteInformation information) async {
+    _follow('${information.uri}');
+    // A link never becomes a route of its own, also when it is not ours.
+    return true;
+  }
 
-  bool _follow(String raw) {
-    switch (DeepLink.parse(raw)) {
-      case JoinLink(:final token):
-        _session.openInvite(token);
-        return true;
-      case ResetLink(:final token):
-        _navigator.currentState?.push(
-          MaterialPageRoute<void>(
-            builder: (_) => NewPasswordScreen(
-              api: _session.api,
-              token: token,
-              onDone: () => _navigator.currentState?.pop(),
-            ),
-          ),
-        );
-        return true;
-      case null:
-        return false;
-    }
+  void _follow(String raw) {
+    final link = DeepLink.parse(raw);
+    if (link is JoinLink) _session.openInvite(link.token);
   }
 
   @override
@@ -139,7 +127,6 @@ class _WeeksetAppState extends State<WeeksetApp> with WidgetsBindingObserver {
         ],
         localeListResolutionCallback: (wanted, _) =>
             Locale(wanted?.firstOrNull?.languageCode == 'id' ? 'id' : 'en'),
-        // A link never becomes a route of its own. [_follow] reads it.
         onGenerateInitialRoutes: (_) => [home()],
         onGenerateRoute: (_) => home(),
       ),

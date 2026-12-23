@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:weekset/core/firebase/firebase_settings.dart';
 
 import 'club.dart';
 import 'hand.dart';
 
-// Runs the real app against a real, local API:
+// Runs the real app against a real, local API and the Firebase emulator:
 //   flutter test integration_test -d <device> \
-//     --dart-define=API_URL=http://localhost:8080
+//     --dart-define=API_URL=http://localhost:8080 \
+//     --dart-define=FIREBASE_AUTH_EMULATOR=localhost:9099
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(FirebaseSettings.start);
 
   testWidgets('a session is asked for, confirmed, logged and read', (
     tester,

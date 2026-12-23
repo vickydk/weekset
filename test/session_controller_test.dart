@@ -5,7 +5,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:weekset/features/auth/auth_api.dart';
 import 'package:weekset/features/auth/session_controller.dart';
-import 'package:weekset/features/auth/token_store.dart';
+import 'package:weekset/features/auth/sign_in.dart';
+import 'package:weekset/widgetbook/sample_sign_in.dart';
 
 final _me = {
   'id': 'user',
@@ -22,31 +23,42 @@ final _me = {
   ],
 };
 
-/// An API that accepts one access token and one refresh token at a time.
+/// An API that accepts tokens from [oldest] on.
 class _Server {
-  String access = 'access-1';
-  String refresh = 'refresh-1';
-  int renewals = 0;
+  int oldest = 1;
   bool down = false;
+  bool unsure = false;
+  bool known = true;
+  final calls = <String>[];
 
   Future<http.Response> handle(http.Request request) async {
     if (down) throw http.ClientException('no connection');
-    if (request.url.path == '/v1/auth/refresh') {
-      final body = jsonDecode(request.body) as Map<String, dynamic>;
-      if (body['refresh_token'] != refresh) return http.Response('{}', 401);
-      renewals++;
-      access = 'access-${renewals + 1}';
-      refresh = 'refresh-${renewals + 1}';
+    calls.add(request.url.path);
+    if (unsure) {
       return http.Response(
-        jsonEncode({..._me, 'access_token': access, 'refresh_token': refresh}),
-        200,
+        '{"error": {"code": "sign_in_unavailable", "message": "later"}}',
+        503,
       );
     }
-    if (request.headers['Authorization'] != 'Bearer $access') {
-      return http.Response('{}', 401);
-    }
-    if (request.url.path == '/v1/me') {
-      return http.Response(jsonEncode(_me), 200);
+    final sent = request.headers['Authorization'] ?? '';
+    final number = int.tryParse(sent.replaceFirst('Bearer token-', ''));
+    if (number == null || number < oldest) return http.Response('{}', 401);
+    switch (request.url.path) {
+      case '/v1/auth/login' when !known:
+        return http.Response(
+          '{"error": {"code": "no_account", "message": "new"}}',
+          404,
+        );
+      case '/v1/auth/signup' when known:
+        return http.Response(
+          '{"error": {"code": "already_registered", "message": "twice"}}',
+          409,
+        );
+      case '/v1/auth/signup':
+        known = true;
+        return http.Response(jsonEncode(_me), 201);
+      case '/v1/auth/login' || '/v1/me':
+        return http.Response(jsonEncode(_me), 200);
     }
     return http.Response('{"notifications": []}', 200);
   }
@@ -54,66 +66,108 @@ class _Server {
 
 void main() {
   late _Server server;
-  late MemoryTokenStore tokens;
+  late SampleSignIn signIn;
   late SessionController session;
 
   setUp(() {
     server = _Server();
-    tokens = MemoryTokenStore()
-      ..current = const StoredTokens(access: 'access-1', refresh: 'refresh-1');
+    signIn = SampleSignIn(
+      current: const SignedInPerson(id: 'alex', email: 'alex@harbor.club'),
+    );
     session = SessionController(
       api: AuthApi(
         client: MockClient(server.handle),
         baseUrl: 'http://api.test',
       ),
-      tokens: tokens,
+      signIn: signIn,
     );
   });
 
-  test('opening the app again keeps the access token', () async {
+  test('opening the app again keeps the person signed in', () async {
     await session.restore();
     expect(session.gate, Gate.shell);
-    expect(session.accessToken, 'access-1');
+    expect(signIn.tokens, 1);
   });
 
-  test('opening the app after the token expired renews it', () async {
-    server.access = 'expired';
-    await session.restore();
-    expect(session.gate, Gate.shell);
-    expect(session.accessToken, 'access-2');
-    expect(tokens.current!.refresh, 'refresh-2');
-  });
-
-  test('opening the app after the session ended goes to welcome', () async {
-    server
-      ..access = 'expired'
-      ..refresh = 'revoked';
+  test('nobody signed in goes to welcome without asking the API', () async {
+    signIn.current = null;
     await session.restore();
     expect(session.gate, Gate.welcome);
-    expect(tokens.current, isNull);
+    expect(server.calls, isEmpty);
   });
 
-  test('requests that expire together renew the session once', () async {
+  test('a refused token is renewed once and the call goes on', () async {
     await session.restore();
-    server.access = 'expired';
-    final old = session.accessToken!;
-    await Future.wait([
-      for (var i = 0; i < 3; i++)
-        session.api.call('GET', '/v1/notifications', accessToken: old),
-    ]);
-    expect(server.renewals, 1);
-    expect(session.accessToken, 'access-2');
-    await session.api.call('GET', '/v1/notifications', accessToken: old);
-    expect(server.renewals, 1);
+    server.oldest = 2;
+    final json = await session.api.call('GET', '/v1/notifications');
+    expect(json['notifications'], isEmpty);
+    expect(signIn.tokens, 2);
   });
 
-  test('no connection at start does not sign the person out', () async {
-    server.down = true;
+  test('an ended session goes to welcome', () async {
     await session.restore();
-    expect(session.gate, Gate.offline);
-    expect(tokens.current, isNotNull);
-    server.down = false;
+    signIn.ended = true;
+    var alertsStopped = 0;
+    session.onForgotten = () async => alertsStopped++;
+    await expectLater(
+      session.api.call('GET', '/v1/notifications'),
+      throwsA(isA<AuthException>().having((e) => e.status, 'status', 401)),
+    );
+    expect(session.gate, Gate.welcome);
+    expect(signIn.current, isNull);
+    expect(alertsStopped, 1);
+  });
+
+  test('an account that is gone goes to welcome', () async {
+    server.oldest = 99;
     await session.restore();
+    expect(session.gate, Gate.welcome);
+    expect(signIn.current, isNull);
+  });
+
+  for (final (name, change) in <(String, void Function(bool))>[
+    ('no connection', (on) => server.down = on),
+    ('an API that cannot check the token', (on) => server.unsure = on),
+  ]) {
+    test('$name does not sign the person out', () async {
+      change(true);
+      await session.restore();
+      expect(session.gate, Gate.offline);
+      expect(signIn.current, isNotNull);
+      change(false);
+      await session.restore();
+      expect(session.gate, Gate.shell);
+    });
+  }
+
+  test('a person without an account chooses a role', () async {
+    server.known = false;
+    await session.restore();
+    expect(session.gate, Gate.newcomer);
+    expect(session.newcomer?.email, 'alex@harbor.club');
+    await session.register(displayName: 'Alex', accountType: 'trainer');
     expect(session.gate, Gate.shell);
+    expect(session.newcomer, isNull);
+  });
+
+  test('an account whose answer was lost is opened', () async {
+    await session.register(displayName: 'Alex', accountType: 'trainer');
+    expect(session.gate, Gate.shell);
+    expect(server.calls, ['/v1/auth/signup', '/v1/auth/login']);
+  });
+
+  test('an email that signs in already is not taken over', () async {
+    signIn
+      ..current = null
+      ..passwords['maya@harbor.club'] = 'her-password';
+    await expectLater(
+      session.register(
+        displayName: 'Maya',
+        accountType: 'client',
+        account: (email: 'maya@harbor.club', password: 'a-guess'),
+      ),
+      throwsA(isA<AuthException>().having((e) => e.code, 'code', 'email_in_use')),
+    );
+    expect(server.calls, isEmpty);
   });
 }

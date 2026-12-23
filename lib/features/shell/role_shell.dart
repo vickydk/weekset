@@ -278,7 +278,10 @@ class _RoleShellState extends State<RoleShell> with WidgetsBindingObserver {
       account: AccountActions(
         signOut: session.signOut,
         reload: session.reload,
-        changePassword: session.changePassword,
+        // Google and Apple keep their own passwords.
+        changePassword: (session.signIn.current?.hasPassword ?? false)
+            ? session.changePassword
+            : null,
         selectCenter: session.selectCenter,
         selectBranch: session.selectBranch,
       ),

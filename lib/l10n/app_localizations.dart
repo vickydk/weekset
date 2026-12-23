@@ -503,7 +503,7 @@ abstract class AppLocalizations {
   /// No description provided for @changePasswordLead.
   ///
   /// In en, this message translates to:
-  /// **'Your other phones are signed out.'**
+  /// **'Your other phones are signed out within an hour.'**
   String get changePasswordLead;
 
   /// No description provided for @changePlan.
@@ -680,11 +680,23 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get continueLabel;
 
+  /// No description provided for @continueWithApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get continueWithApple;
+
   /// No description provided for @continueWithEmail.
   ///
   /// In en, this message translates to:
   /// **'Continue with email'**
   String get continueWithEmail;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
 
   /// No description provided for @copied.
   ///
@@ -1040,6 +1052,12 @@ abstract class AppLocalizations {
   /// **'This email already has an account. Log in instead.'**
   String get errEmailInUse;
 
+  /// No description provided for @errEmailNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This way of signing in shares no email. Use another one.'**
+  String get errEmailNeeded;
+
   /// No description provided for @errHasSessions.
   ///
   /// In en, this message translates to:
@@ -1106,11 +1124,11 @@ abstract class AppLocalizations {
   /// **'No connection. Try again when you have a signal.'**
   String get errOffline;
 
-  /// No description provided for @errResetInvalid.
+  /// No description provided for @errOtherSignIn.
   ///
   /// In en, this message translates to:
-  /// **'This link was used or has expired. Ask for a new one.'**
-  String get errResetInvalid;
+  /// **'This email signs in another way. Use that one.'**
+  String get errOtherSignIn;
 
   /// No description provided for @errSessionNotStarted.
   ///
@@ -1946,6 +1964,12 @@ abstract class AppLocalizations {
   /// **'New password'**
   String get newPassword;
 
+  /// No description provided for @newcomerLead.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed in as {email}. Choose how you use Weekset.'**
+  String newcomerLead(String email);
+
   /// No description provided for @newestFirst.
   ///
   /// In en, this message translates to:
@@ -2534,12 +2558,6 @@ abstract class AppLocalizations {
   /// **'Password saved'**
   String get passwordSaved;
 
-  /// No description provided for @passwordSavedLead.
-  ///
-  /// In en, this message translates to:
-  /// **'Log in with your new password.'**
-  String get passwordSavedLead;
-
   /// No description provided for @passwordTooShort.
   ///
   /// In en, this message translates to:
@@ -2623,6 +2641,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unsent logs stay on this phone, encrypted, until they are sent or you sign out.'**
   String get privacyPhone;
+
+  /// No description provided for @privacySignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Firebase, a Google service, keeps your email and password for signing in.'**
+  String get privacySignIn;
 
   /// No description provided for @profile.
   ///
@@ -2861,7 +2885,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetLead.
   ///
   /// In en, this message translates to:
-  /// **'We will email you a link. It expires the same day.'**
+  /// **'We will email you a link. It works for one hour.'**
   String get resetLead;
 
   /// No description provided for @resetPassword.

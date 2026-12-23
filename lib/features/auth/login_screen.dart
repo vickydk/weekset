@@ -37,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> with Acting {
           password: _password.text,
         );
       } on AuthException catch (err) {
-        wrong = err.status == 401;
+        wrong = err.code == 'wrong_password';
         rethrow;
       }
     });
@@ -112,9 +112,7 @@ String? accountProblem(
   AppLocalizations l10n, {
   required String email,
   required String password,
-  String? name,
 }) {
-  if (name != null && name.trim().isEmpty) return l10n.enterName;
   if (!email.contains('@')) return l10n.checkEmail;
   if (password.length < 8) return l10n.passwordTooShort;
   return null;

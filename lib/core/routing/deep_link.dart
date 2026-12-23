@@ -1,11 +1,11 @@
 import '../../features/client/domain/invite_text.dart';
 
-/// A link that opens the app: an invite, or a new password.
+/// A link that opens the app. An invite is the only kind now.
 sealed class DeepLink {
   const DeepLink();
 
-  /// Reads `weekset://join?token=…`, `https://<host>/j/<token>` and the same
-  /// with `reset`. The host is checked by the phone, not here.
+  /// Reads `weekset://join?token=…` and `https://<host>/j/<token>`. The host is
+  /// checked by the phone, not here.
   static DeepLink? parse(String raw) {
     final uri = Uri.tryParse(raw);
     if (uri == null) return null;
@@ -23,10 +23,6 @@ sealed class DeepLink {
       case 'join' || 'j':
         final invite = trainerInviteIn(token);
         return invite == null ? null : JoinLink(invite);
-      case 'reset' || 'r':
-        return RegExp(r'^[A-Za-z0-9_-]{16,200}$').hasMatch(token)
-            ? ResetLink(token)
-            : null;
     }
     return null;
   }
@@ -34,10 +30,5 @@ sealed class DeepLink {
 
 class JoinLink extends DeepLink {
   const JoinLink(this.token);
-  final String token;
-}
-
-class ResetLink extends DeepLink {
-  const ResetLink(this.token);
   final String token;
 }

@@ -252,7 +252,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changePassword => 'Change password';
 
   @override
-  String get changePasswordLead => 'Your other phones are signed out.';
+  String get changePasswordLead =>
+      'Your other phones are signed out within an hour.';
 
   @override
   String get changePlan => 'Change the plan';
@@ -352,7 +353,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueLabel => 'Continue';
 
   @override
+  String get continueWithApple => 'Continue with Apple';
+
+  @override
   String get continueWithEmail => 'Continue with email';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
 
   @override
   String get copied => 'Copied.';
@@ -576,6 +583,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This email already has an account. Log in instead.';
 
   @override
+  String get errEmailNeeded =>
+      'This way of signing in shares no email. Use another one.';
+
+  @override
   String get errHasSessions => 'There are still sessions booked.';
 
   @override
@@ -610,8 +621,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errOffline => 'No connection. Try again when you have a signal.';
 
   @override
-  String get errResetInvalid =>
-      'This link was used or has expired. Ask for a new one.';
+  String get errOtherSignIn => 'This email signs in another way. Use that one.';
 
   @override
   String get errSessionNotStarted => 'This session has not started yet.';
@@ -1199,6 +1209,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newPassword => 'New password';
 
   @override
+  String newcomerLead(String email) {
+    return 'You are signed in as $email. Choose how you use Weekset.';
+  }
+
+  @override
   String get newestFirst => 'Newest change first.';
 
   @override
@@ -1525,9 +1540,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordSaved => 'Password saved';
 
   @override
-  String get passwordSavedLead => 'Log in with your new password.';
-
-  @override
   String get passwordTooShort => 'Use at least 8 characters.';
 
   @override
@@ -1573,6 +1585,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyPhone =>
       'Unsent logs stay on this phone, encrypted, until they are sent or you sign out.';
+
+  @override
+  String get privacySignIn =>
+      'Firebase, a Google service, keeps your email and password for signing in.';
 
   @override
   String get profile => 'Profile';
@@ -1716,7 +1732,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your trainer will confirm or decline. The hour stays open until it is confirmed.';
 
   @override
-  String get resetLead => 'We will email you a link. It expires the same day.';
+  String get resetLead => 'We will email you a link. It works for one hour.';
 
   @override
   String get resetPassword => 'Reset password';

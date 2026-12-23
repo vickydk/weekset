@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:weekset/core/config/app_config.dart';
 import 'package:weekset/core/config/crash.dart';
+import 'package:weekset/core/firebase/firebase_settings.dart';
 import 'package:weekset/core/l10n/l10n.dart';
 import 'package:weekset/core/routing/deep_link.dart';
 import 'package:weekset/core/widgets/status_chip.dart';
@@ -94,7 +95,7 @@ void main() {
     expect('${words.title}${words.body}', isNot(contains('Maya')));
   });
 
-  test('links open an invite or a new password', () {
+  test('a link opens an invite and nothing else', () {
     for (final link in [
       'weekset://join?token=$_token',
       'https://links.example/join?token=$_token',
@@ -102,16 +103,14 @@ void main() {
     ]) {
       expect((DeepLink.parse(link)! as JoinLink).token, _token, reason: link);
     }
-    expect(
-      DeepLink.parse('weekset://reset?token=abcdefghijklmnopqrst'),
-      isA<ResetLink>(),
-    );
     for (final link in [
       '/',
       '',
       'weekset://join',
       'weekset://join?token=short',
       'weekset://profile?token=$_token',
+      'weekset://reset?token=$_token',
+      'com.googleusercontent.apps.1:/oauth2redirect?code=$_token',
     ]) {
       expect(DeepLink.parse(link), isNull, reason: link);
     }
@@ -124,6 +123,25 @@ void main() {
     expect(problem('http://api.weekset.test'), isNotNull);
     expect(problem('https://api.weekset.test'), isNull);
     expect(AppConfig.problemWith(apiUrl: '', strict: false), isNull);
+  });
+
+  test('a build that nobody can sign in to says what is missing', () {
+    String? problem({
+      String key = 'key',
+      String app = 'app',
+      String emulator = '',
+      bool strict = true,
+    }) => FirebaseSettings.problemWith(
+      values: {'FIREBASE_API_KEY': key, 'FIREBASE_PROJECT_ID': 'weekset'},
+      appId: MapEntry('FIREBASE_IOS_APP_ID', app),
+      emulator: emulator,
+      strict: strict,
+    );
+    expect(problem(), isNull);
+    expect(problem(key: '', strict: false), contains('FIREBASE_API_KEY'));
+    expect(problem(app: ''), contains('FIREBASE_IOS_APP_ID'));
+    expect(problem(key: '', emulator: 'localhost:9099', strict: false), isNull);
+    expect(problem(emulator: 'localhost:9099'), isNotNull);
   });
 
   test('a crash report holds the place and never the message', () {

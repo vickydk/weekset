@@ -35,7 +35,6 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="weekset" android:host="join"/>
-                <data android:scheme="weekset" android:host="reset"/>
             </intent-filter>
             <!-- The same links on the web address. The host comes from weeksetLinkHost. -->
             <intent-filter android:autoVerify="true">
@@ -45,7 +44,6 @@
                 <data android:scheme="https"/>
                 <data android:host="${linkHost}"/>
                 <data android:path="/join"/>
-                <data android:path="/reset"/>
             </intent-filter>
         </activity>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>

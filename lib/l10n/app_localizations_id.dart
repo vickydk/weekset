@@ -251,7 +251,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get changePassword => 'Ubah kata sandi';
 
   @override
-  String get changePasswordLead => 'Ponselmu yang lain akan keluar.';
+  String get changePasswordLead =>
+      'Ponselmu yang lain akan keluar dalam satu jam.';
 
   @override
   String get changePlan => 'Ubah rencana';
@@ -352,7 +353,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get continueLabel => 'Lanjut';
 
   @override
+  String get continueWithApple => 'Lanjut dengan Apple';
+
+  @override
   String get continueWithEmail => 'Lanjut dengan email';
+
+  @override
+  String get continueWithGoogle => 'Lanjut dengan Google';
 
   @override
   String get copied => 'Tersalin.';
@@ -575,6 +582,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get errEmailInUse => 'Email ini sudah punya akun. Silakan masuk.';
 
   @override
+  String get errEmailNeeded =>
+      'Cara masuk ini tidak membagikan email. Pakai cara lain.';
+
+  @override
   String get errHasSessions => 'Masih ada sesi yang dipesan.';
 
   @override
@@ -609,8 +620,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get errOffline => 'Tidak ada koneksi. Coba lagi saat ada sinyal.';
 
   @override
-  String get errResetInvalid =>
-      'Tautan ini sudah dipakai atau kedaluwarsa. Minta yang baru.';
+  String get errOtherSignIn =>
+      'Email ini masuk dengan cara lain. Pakai cara itu.';
 
   @override
   String get errSessionNotStarted => 'Sesi ini belum dimulai.';
@@ -1187,6 +1198,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get newPassword => 'Kata sandi baru';
 
   @override
+  String newcomerLead(String email) {
+    return 'Kamu masuk sebagai $email. Pilih cara kamu memakai Weekset.';
+  }
+
+  @override
   String get newestFirst => 'Perubahan terbaru di atas.';
 
   @override
@@ -1514,9 +1530,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get passwordSaved => 'Kata sandi tersimpan';
 
   @override
-  String get passwordSavedLead => 'Masuk dengan kata sandi barumu.';
-
-  @override
   String get passwordTooShort => 'Gunakan minimal 8 karakter.';
 
   @override
@@ -1562,6 +1575,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get privacyPhone =>
       'Catatan yang belum terkirim tersimpan terenkripsi di ponsel ini sampai terkirim atau kamu keluar.';
+
+  @override
+  String get privacySignIn =>
+      'Firebase, layanan Google, menyimpan email dan kata sandimu untuk masuk.';
 
   @override
   String get profile => 'Profil';
@@ -1705,7 +1722,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get resetLead =>
-      'Kami mengirim tautan lewat email. Tautan berakhir di hari yang sama.';
+      'Kami mengirim tautan lewat email. Tautan berlaku satu jam.';
 
   @override
   String get resetPassword => 'Atur ulang kata sandi';

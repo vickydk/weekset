@@ -45,7 +45,10 @@ String errorText(AppLocalizations l10n, Object error) {
     'invite_invalid' ||
     'invite_expired' ||
     'invite_used' => l10n.errInviteInvalid,
-    'reset_invalid' => l10n.errResetInvalid,
+    'other_sign_in' => l10n.errOtherSignIn,
+    'email_needed' => l10n.errEmailNeeded,
+    'invalid_email' => l10n.checkEmail,
+    'weak_password' => l10n.passwordTooShort,
     'rate_limited' => l10n.errTooMany,
     'membership_suspended' => l10n.errSuspended,
     'not_found' => l10n.errNotFound,

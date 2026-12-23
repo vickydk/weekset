@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
+import '../../core/firebase/firebase_settings.dart';
 import '../../core/network/backend.dart';
 import '../../core/storage/local_store.dart';
 
@@ -50,38 +50,14 @@ class NoPush implements Push {
   Future<String?> token() async => null;
 }
 
-/// Firebase Cloud Messaging, only for alerts. Weekset does not use Firebase to
-/// sign in or to measure anything. A build without the four values has no push.
+/// Firebase Cloud Messaging. Weekset does not use Firebase to measure anything.
+/// The emulator signs people in and sends no push.
 class FirebasePush implements Push {
   const FirebasePush._();
 
-  static const _apiKey = String.fromEnvironment('FIREBASE_API_KEY');
-  static const _sender = String.fromEnvironment('FIREBASE_SENDER_ID');
-  static const _project = String.fromEnvironment('FIREBASE_PROJECT_ID');
-  static const _android = String.fromEnvironment('FIREBASE_ANDROID_APP_ID');
-  static const _ios = String.fromEnvironment('FIREBASE_IOS_APP_ID');
-
-  static Future<Push> start() async {
-    final appId = Platform.isIOS ? _ios : _android;
-    if ([_apiKey, _sender, _project, appId].any((value) => value.isEmpty)) {
-      return const NoPush();
-    }
-    try {
-      await Firebase.initializeApp(
-        options: FirebaseOptions(
-          apiKey: _apiKey,
-          appId: appId,
-          messagingSenderId: _sender,
-          projectId: _project,
-          iosBundleId: 'com.weekset.weekset',
-        ),
-      );
-      return const FirebasePush._();
-    } on Object {
-      // Push is extra. The app works without it.
-      return const NoPush();
-    }
-  }
+  static Push start() => FirebaseSettings.emulator.isEmpty
+      ? const FirebasePush._()
+      : const NoPush();
 
   static PushNotice _read(RemoteMessage message) => PushNotice(
     kind: '${message.data['kind'] ?? ''}',

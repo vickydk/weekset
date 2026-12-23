@@ -183,7 +183,7 @@
   "changeDate": "Change date",
   "changeIt": "Change it",
   "changePassword": "Change password",
-  "changePasswordLead": "Your other phones are signed out.",
+  "changePasswordLead": "Your other phones are signed out within an hour.",
   "changePlan": "Change the plan",
   "checkAgain": "{day}. Is it still right?",
   "@checkAgain": {
@@ -254,7 +254,9 @@
   "confirmMove": "Confirm move",
   "confirmOrDecline": "Confirm or decline",
   "continueLabel": "Continue",
+  "continueWithApple": "Continue with Apple",
   "continueWithEmail": "Continue with email",
+  "continueWithGoogle": "Continue with Google",
   "copied": "Copied.",
   "copyMessage": "Copy the message",
   "correctBalance": "Correct the balance",
@@ -414,6 +416,7 @@
   "errChoiceMissing": "A client still needs a decision.",
   "errClientOnly": "Only a client account can join a trainer.",
   "errEmailInUse": "This email already has an account. Log in instead.",
+  "errEmailNeeded": "This way of signing in shares no email. Use another one.",
   "errHasSessions": "There are still sessions booked.",
   "errHourBooked": "Someone booked this hour. Pick another one.",
   "errInviteInvalid": "This invite was used or has expired. Ask for a new one.",
@@ -425,7 +428,7 @@
   "errNotCovered": "This session has no cover trainer anymore.",
   "errNotFound": "This is not here anymore.",
   "errOffline": "No connection. Try again when you have a signal.",
-  "errResetInvalid": "This link was used or has expired. Ask for a new one.",
+  "errOtherSignIn": "This email signs in another way. Use that one.",
   "errSessionNotStarted": "This session has not started yet.",
   "errSessionStarted": "This session has started already.",
   "errSignInAgain": "Log in again.",
@@ -913,6 +916,14 @@
     }
   },
   "newPassword": "New password",
+  "newcomerLead": "You are signed in as {email}. Choose how you use Weekset.",
+  "@newcomerLead": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "newestFirst": "Newest change first.",
   "nextExercise": "Next exercise",
   "nextIs": "{name} is next.",
@@ -1098,7 +1109,6 @@
   "password": "Password",
   "passwordHint": "At least 8 characters",
   "passwordSaved": "Password saved",
-  "passwordSavedLead": "Log in with your new password.",
   "passwordTooShort": "Use at least 8 characters.",
   "pasteCode": "Paste it here",
   "pauseLoop": "Pause",
@@ -1120,6 +1130,7 @@
   "privacyLeadClient": "Your notes are for you and your trainer. A cover trainer needs your yes.",
   "privacyLeadTrainer": "Client notes are for you and that client. A cover trainer needs a yes.",
   "privacyPhone": "Unsent logs stay on this phone, encrypted, until they are sent or you sign out.",
+  "privacySignIn": "Firebase, a Google service, keeps your email and password for signing in.",
   "profile": "Profile",
   "profileLeadCenters": "{center} is open now. Each center has its own week and history.",
   "@profileLeadCenters": {
@@ -1224,7 +1235,7 @@
   },
   "requestSent": "Request sent",
   "requestSentLead": "Your trainer will confirm or decline. The hour stays open until it is confirmed.",
-  "resetLead": "We will email you a link. It expires the same day.",
+  "resetLead": "We will email you a link. It works for one hour.",
   "resetPassword": "Reset password",
   "resetSentLead": "If this email has an account, a link is on its way. It works once.",
   "restLabel": "Rest",

@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/page_frame.dart';
 import '../../core/widgets/primary_button.dart';
-import 'login_screen.dart';
 import 'session_controller.dart';
+import 'sign_in_buttons.dart';
 
 /// Managers and centers register only in a build made for a center:
 /// `--dart-define=SHOW_CENTER_ROLES=true`.
@@ -17,10 +16,16 @@ class RegisterChoiceScreen extends StatelessWidget {
   const RegisterChoiceScreen({
     required this.onChoice,
     this.centerRoles = showCenterRoles,
+    this.email = '',
+    this.onSignOut,
     super.key,
   });
 
   final ValueChanged<AccountChoice> onChoice;
+
+  /// Set for somebody who signed in and has no account yet.
+  final String email;
+  final VoidCallback? onSignOut;
   final bool centerRoles;
 
   @override
@@ -28,7 +33,11 @@ class RegisterChoiceScreen extends StatelessWidget {
     final l10n = context.l10n;
     return PageFrame(
       title: l10n.createAccount,
-      lead: l10n.chooseUse,
+      lead: email.isEmpty ? l10n.chooseUse : l10n.newcomerLead(email),
+      actions: [
+        if (onSignOut != null)
+          TextLink(label: l10n.signOut, onPressed: onSignOut),
+      ],
       children: [
         for (final (choice, title, detail) in [
           (AccountChoice.client, l10n.roleClient, l10n.roleClientDetail),
@@ -70,31 +79,21 @@ class RegisterAccountScreen extends StatefulWidget {
 
 class _RegisterAccountScreenState extends State<RegisterAccountScreen>
     with Acting {
-  final _name = TextEditingController();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
+  late final _account = NewAccount(widget.session);
 
   @override
   void dispose() {
-    _name.dispose();
-    _email.dispose();
-    _password.dispose();
+    _account.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    final problem = accountProblem(
-      context.l10n,
-      name: _name.text,
-      email: _email.text,
-      password: _password.text,
-    );
+    final problem = _account.problem(context.l10n);
     if (problem != null) return refuse(problem);
     await act(
       () => widget.session.register(
-        email: _email.text.trim(),
-        password: _password.text,
-        displayName: _name.text.trim(),
+        account: _account.account,
+        displayName: _account.displayName,
         accountType: widget.choice.name,
       ),
     );
@@ -114,16 +113,8 @@ class _RegisterAccountScreenState extends State<RegisterAccountScreen>
         ),
       ],
       children: [
-        AppTextField(
-          label: l10n.name,
-          hint: 'Maya Chen',
-          controller: _name,
-          autofill: AutofillHints.name,
-        ),
-        const SizedBox(height: 16),
-        EmailField(controller: _email),
-        const SizedBox(height: 16),
-        NewPasswordField(controller: _password),
+        NameField(controller: _account.name, label: l10n.name),
+        ..._account.credentials,
       ],
     );
   }

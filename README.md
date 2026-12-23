@@ -34,19 +34,21 @@ Not in scope now: payments, chat, body metrics, wearables, web and desktop. Week
 
 You need Flutter with Dart 3.13.1 or newer, plus Xcode for iOS or Android Studio for Android.
 
-1. Start the API on port 8080. Its [README](https://github.com/vickydk/weekset-api#run-it) has the steps.
-2. Get the packages and start the app:
+1. Start the API on port 8080, with a Firebase project or with the emulator. Its [README](https://github.com/vickydk/weekset-api#run-it) has the steps.
+2. Get the packages and start the app. With the emulator you need no Firebase project:
 
    ```bash
    flutter pub get
-   flutter run
+   flutter run --dart-define=FIREBASE_AUTH_EMULATOR=localhost:9099
    ```
 
-   The iOS simulator finds the API at `http://localhost:8080`. The Android emulator needs its own address:
+   With a Firebase project, copy `config/firebase.example.json` to `config/firebase.json`, fill it in, and run:
 
    ```bash
-   flutter run --dart-define=API_URL=http://10.0.2.2:8080
+   flutter run --dart-define-from-file=config/firebase.json
    ```
+
+   The iOS simulator finds the API at `http://localhost:8080`. The Android emulator also needs `--dart-define=API_URL=http://10.0.2.2:8080`.
 
 3. Tap **Create account**, then **Trainer**. In **Clients**, tap **Add client** and copy the invite.
 4. On a second device, or after signing out, create a **Client** account. Tap **I have a code** and paste the invite.
@@ -66,7 +68,28 @@ Pass these with `--dart-define=NAME=value`. No value belongs in the repository.
 | `API_URL` | Address of the Weekset API. Without it, a development build uses `http://localhost:8080`. A release or pilot build does not start without an `https` address. |
 | `APP_ENV` | `development` (default) or `pilot`. |
 | `SHOW_CENTER_ROLES` | `true` also shows registration for a manager, a center, and a trainer at a center. |
-| `FIREBASE_API_KEY`, `FIREBASE_SENDER_ID`, `FIREBASE_PROJECT_ID`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID` | Push alerts. They stay off while these are empty. Firebase is used for nothing else. |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_SENDER_ID`, `FIREBASE_IOS_APP_ID`, `FIREBASE_ANDROID_APP_ID` | The Firebase project people sign in with. It also sends the push alerts. The app says what is missing when one is empty. |
+| `GOOGLE_SERVER_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID` | Turn on **Continue with Google**. |
+| `APPLE_SIGN_IN` | `true` turns on **Continue with Apple** on an iPhone. Apple asks for it when Google is on. |
+| `FIREBASE_AUTH_EMULATOR` | For example `localhost:9099`. In a development build only. |
+
+## Set up Firebase
+
+Use a project of its own for Weekset. In the [Firebase console](https://console.firebase.google.com):
+
+1. **Authentication > Sign-in method:** turn on **Email/Password**. Turn on **Google**, and **Apple** for iPhones.
+2. **Project settings > Your apps:** add an iOS app and an Android app, both `com.weekset.weekset`. For Google on Android, also add the SHA-1 of each signing key.
+3. Download `GoogleService-Info.plist` and `google-services.json`. Copy the values into `config/firebase.json`, and leave both files out of the repository:
+
+   | In `config/firebase.json` | Where it is |
+   | --- | --- |
+   | `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_SENDER_ID`, `FIREBASE_IOS_APP_ID` | `PROJECT_ID`, `API_KEY`, `GCM_SENDER_ID`, `GOOGLE_APP_ID` in the plist |
+   | `FIREBASE_ANDROID_APP_ID` | `mobilesdk_app_id` in `google-services.json` |
+   | `GOOGLE_IOS_CLIENT_ID` | `CLIENT_ID` in the plist |
+   | `GOOGLE_SERVER_CLIENT_ID` | the `client_id` with `client_type` 3 in `google-services.json` |
+
+4. For Google or Apple on an iPhone, copy `ios/Flutter/SignIn.xcconfig.example` to `SignIn.xcconfig` and fill it in.
+5. Give the API the same `FIREBASE_PROJECT_ID`.
 
 ## Find your way around
 
@@ -108,7 +131,7 @@ flutter test
 ## Android release
 
 - `WEEKSET_KEY_PROPERTIES` names a file outside this repository with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Without it the build uses the debug key, which no store accepts.
-- The environment variable `ORG_GRADLE_PROJECT_weeksetLinkHost` sets the host of `https` invite links. `weekset://join` and `weekset://reset` always work.
+- The environment variable `ORG_GRADLE_PROJECT_weeksetLinkHost` sets the host of `https` invite links. `weekset://join` always works. A password link opens a page from Firebase.
 - Do not run `flutter test` during a release build. Both write the same generated plugin file, and the build can fail.
 
 ## License

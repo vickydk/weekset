@@ -10,10 +10,11 @@ import 'package:weekset/core/storage/local_store.dart';
 import 'package:weekset/core/widgets/app_tab_bar.dart';
 import 'package:weekset/core/widgets/locked_screen.dart';
 import 'package:weekset/features/auth/auth_api.dart';
-import 'package:weekset/features/auth/token_store.dart';
+import 'package:weekset/features/auth/sign_in.dart';
 import 'package:weekset/features/reminders/reminders.dart';
 import 'package:weekset/features/shell/role_shell.dart';
 import 'package:weekset/widgetbook/sample_club.dart';
+import 'package:weekset/widgetbook/sample_sign_in.dart';
 
 import 'support/phone.dart';
 
@@ -27,7 +28,7 @@ class _Server {
   bool member;
   int centers;
   bool used = false;
-  bool wrongPassword = false;
+  bool down = false;
   Map<String, dynamic> workspace = {};
   final club = SampleClub();
   final centerHeaders = <String?>[];
@@ -61,21 +62,19 @@ class _Server {
     http.Response refuse(int status, String code) => json(status, {
       'error': {'code': code, 'message': code},
     });
-    final session = {'access_token': 'access', 'refresh_token': 'refresh'};
     final call = '${request.method} ${request.url.path}';
+    if (down) throw http.ClientException('no connection');
     switch (call) {
       case 'POST /v1/trainer-workspaces':
         workspace = jsonDecode(request.body) as Map<String, dynamic>;
         role = 'trainer';
         member = true;
-        return json(201, {..._me, ...session});
-      case 'POST /v1/auth/register':
+        return json(201, _me);
+      case 'POST /v1/auth/signup':
         role = (jsonDecode(request.body) as Map)['account_type'] as String;
-        return json(201, {..._me, ...session});
+        return json(201, _me);
       case 'POST /v1/auth/login':
-        return wrongPassword
-            ? refuse(401, 'unauthorized')
-            : json(200, {..._me, ...session});
+        return role.isEmpty ? refuse(404, 'no_account') : json(200, _me);
       case 'GET /v1/client-invites/preview':
         return used || request.url.queryParameters['token'] != _token
             ? refuse(400, 'invite_used')
@@ -129,6 +128,7 @@ Future<void> _open(
   AppSettings? settings,
   Reminders reminders = const NoReminders(),
   bool answered = true,
+  SampleSignIn? signIn,
 }) async {
   tallPhone(tester);
   final phone = store ?? MemoryLocalStore();
@@ -141,10 +141,17 @@ Future<void> _open(
         client: MockClient(server.handle),
         baseUrl: 'http://api.test',
       ),
-      tokens: MemoryTokenStore()
-        ..current = signedIn
-            ? const StoredTokens(access: 'access', refresh: 'refresh')
-            : null,
+      signIn:
+          signIn ??
+          SampleSignIn(
+            current: signedIn
+                ? const SignedInPerson(
+                    id: 'user',
+                    email: 'user@harbor.club',
+                    hasPassword: true,
+                  )
+                : null,
+          ),
       store: phone,
       settings: choices,
       reminders: reminders,
@@ -218,7 +225,7 @@ void main() {
   });
 
   testWidgets('a wrong password says so', (tester) async {
-    await _open(tester, _Server()..wrongPassword = true);
+    await _open(tester, _Server(role: 'client', member: true));
     await tester.tapText('Continue with email');
     await tester.type('maya@harbor.club', 'maya@harbor.club');
     await tester.type('Password', 'nope-nope');
@@ -227,6 +234,93 @@ void main() {
       find.text('The email or the password is not right.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a new person from Google chooses a role and starts', (
+    tester,
+  ) async {
+    final server = _Server();
+    final signIn = SampleSignIn(
+      hasGoogle: true,
+      googlePerson: const SignedInPerson(
+        id: 'rio',
+        email: 'rio@harbor.club',
+        name: 'Rio Santos',
+      ),
+    );
+    await _open(tester, server, signIn: signIn);
+    await tester.tapText('Continue with Google');
+    expect(find.textContaining('rio@harbor.club'), findsOneWidget);
+    await tester.tapText('Trainer');
+    expect(find.text('Password'), findsNothing);
+    expect(find.text('Rio Santos'), findsOneWidget);
+    await tester.type('Harbor Club', 'Anytime');
+    if (find.byType(TextField).evaluate().length > 2) {
+      await tester.type('Asia/Jakarta', 'Asia/Jakarta');
+    }
+    await tester.tapText('Create account');
+    expect(find.text("Rio's day"), findsOneWidget);
+    await tester.tapText('Profile');
+    expect(find.text('Change password'), findsNothing);
+  });
+
+  testWidgets('closing the Google window changes nothing', (tester) async {
+    await _open(tester, _Server(), signIn: SampleSignIn(hasGoogle: true));
+    await tester.tapText('Continue with Google');
+    expect(find.text('Your week, with your trainer.'), findsOneWidget);
+    expect(find.textContaining('Try again'), findsNothing);
+  });
+
+  testWidgets('a client joins with Google from the link', (tester) async {
+    final server = _Server();
+    await _open(
+      tester,
+      server,
+      link: 'weekset://join?token=$_token',
+      signIn: SampleSignIn(
+        hasGoogle: true,
+        googlePerson: const SignedInPerson(
+          id: 'nia',
+          email: 'nia@harbor.club',
+          name: 'Nia',
+        ),
+      ),
+    );
+    await tester.tapText('Continue with Google');
+    expect(find.text('Nia'), findsOneWidget);
+    expect(server.member, isFalse, reason: 'joining needs its own yes');
+    await tester.tapText('Join Alex');
+    expect(server.role, 'client');
+    expect(find.byType(RoleShell), findsOneWidget);
+  });
+
+  testWidgets('no signal after the first half of an account is no dead end', (
+    tester,
+  ) async {
+    final server = _Server();
+    await _open(tester, server, link: 'weekset://join?token=$_token');
+    await tester.type('Maya Chen', 'Nia');
+    await tester.type('maya@harbor.club', 'Nia@harbor.club');
+    await tester.type('At least 8 characters', 'long-enough');
+    server.down = true;
+    await tester.tapText('Join Alex');
+    expect(find.textContaining('No connection'), findsOneWidget);
+    server.down = false;
+    await tester.tapText('Join Alex');
+    expect(find.byType(RoleShell), findsOneWidget);
+  });
+
+  testWidgets('a reset link is sent in the language of the app', (
+    tester,
+  ) async {
+    final signIn = SampleSignIn();
+    await _open(tester, _Server(), signIn: signIn);
+    await tester.tapText('Continue with email');
+    await tester.tapText('Forgot password?');
+    await tester.type('maya@harbor.club', 'maya@harbor.club');
+    await tester.tapText('Send reset link');
+    expect(signIn.resets, ['maya@harbor.club en']);
+    expect(find.text('Check your email'), findsOneWidget);
   });
 
   testWidgets('nobody without a membership sees a menu', (tester) async {

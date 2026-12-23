@@ -15,7 +15,7 @@ import 'reset_screen.dart';
 import 'session_controller.dart';
 import 'welcome_screen.dart';
 
-/// Chooses welcome, an invite, locked, suspended, or the app from /v1/me.
+/// Chooses welcome, an invite, a role, locked, suspended, or the app.
 class AuthGate extends StatefulWidget {
   const AuthGate({required this.session, required this.shell, super.key});
 
@@ -63,7 +63,7 @@ class _AuthGateState extends State<AuthGate> {
     LoginScreen(
       session: _session,
       onForgot: () =>
-          open<void>(context, ResetPasswordScreen(api: _session.api)),
+          open<void>(context, ResetPasswordScreen(signIn: _session.signIn)),
     ),
   );
 
@@ -71,17 +71,17 @@ class _AuthGateState extends State<AuthGate> {
 
   void _register() => open<void>(
     context,
-    RegisterChoiceScreen(
-      onChoice: (choice) => open<void>(context, switch (choice) {
-        AccountChoice.soloTrainer => TrainerRegisterScreen(
-          session: _session,
-          onLogIn: _logIn,
-        ),
-        AccountChoice.center => CenterRegisterScreen(session: _session),
-        _ => RegisterAccountScreen(choice: choice, session: _session),
-      }),
-    ),
+    RegisterChoiceScreen(onChoice: _choose),
   );
+
+  void _choose(AccountChoice choice) => open<void>(context, switch (choice) {
+    AccountChoice.soloTrainer => TrainerRegisterScreen(
+      session: _session,
+      onLogIn: _logIn,
+    ),
+    AccountChoice.center => CenterRegisterScreen(session: _session),
+    _ => RegisterAccountScreen(choice: choice, session: _session),
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +100,11 @@ class _AuthGateState extends State<AuthGate> {
       );
     }
     return switch (_gate) {
+      Gate.newcomer => RegisterChoiceScreen(
+        onChoice: _choose,
+        email: _session.newcomer?.email ?? '',
+        onSignOut: _session.signOut,
+      ),
       Gate.locked => LockedScreen(
         onHaveCode: _code,
         onSignOut: _session.signOut,
@@ -109,7 +114,11 @@ class _AuthGateState extends State<AuthGate> {
         onSignOut: _session.signOut,
       ),
       Gate.shell => widget.shell(context),
-      _ => WelcomeScreen(onLogIn: _logIn, onCreateAccount: _register),
+      _ => WelcomeScreen(
+        session: _session,
+        onLogIn: _logIn,
+        onCreateAccount: _register,
+      ),
     };
   }
 }
