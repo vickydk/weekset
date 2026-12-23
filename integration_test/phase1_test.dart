@@ -296,10 +296,7 @@ void main() {
     );
     await openTab('Branch');
     await signOut();
-    check(
-      'manager can sign out',
-      await appears(find.text('Log in')),
-    );
+    check('manager can sign out', await appears(find.text('Log in')));
 
     await login('ada.weekset.accept@gmail.com');
     check(
@@ -329,10 +326,7 @@ void main() {
     );
     await openTab('Center');
     await signOut();
-    check(
-      'center can sign out',
-      await appears(find.text('Log in')),
-    );
+    check('center can sign out', await appears(find.text('Log in')));
 
     expect(failed, isEmpty, reason: failed.join('\n'));
   });

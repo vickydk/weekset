@@ -116,10 +116,7 @@ Future<void> _registerClient(WidgetTester tester) async {
 void main() {
   test('the code is found inside a link or a whole message', () {
     expect(trainerInviteIn(_token), _token);
-    expect(
-      trainerInviteIn('https://example.test/join?token=$_token'),
-      _token,
-    );
+    expect(trainerInviteIn('https://example.test/join?token=$_token'), _token);
     const invite = NewClientInvite(clientName: 'Nia', token: _token);
     expect(trainerInviteIn(invite.message), _token);
     expect(trainerInviteIn('0123456789abcdef'), isNull);

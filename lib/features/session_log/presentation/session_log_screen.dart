@@ -11,12 +11,11 @@ import '../../schedule/session_log.dart';
 
 /// Stores the log. [seen] is the version an edit started from, and null for a
 /// first log.
-typedef SaveLog =
-    Future<void> Function(
-      String note,
-      List<LogExercise> exercises,
-      String? seen,
-    );
+typedef SaveLog = Future<void> Function(
+  String note,
+  List<LogExercise> exercises,
+  String? seen,
+);
 
 /// The PT writes one session. An existing log is read before it can be edited,
 /// so a save never replaces a log the PT has not seen.

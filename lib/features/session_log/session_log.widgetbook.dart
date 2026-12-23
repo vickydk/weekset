@@ -41,7 +41,10 @@ const _saved = SessionLogView(
         LogSet(reps: 10, load: '50'),
       ],
     ),
-    LogExercise(name: 'seated row', sets: [LogSet(reps: 12, load: '30')]),
+    LogExercise(
+      name: 'seated row',
+      sets: [LogSet(reps: 12, load: '30')],
+    ),
   ],
 );
 
