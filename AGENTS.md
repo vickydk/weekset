@@ -6,7 +6,7 @@ Assistants must follow this file. Do not invent a second stack (React Native, na
 
 Canonical product context: [Weekset on Notion](https://app.notion.com/p/c9f885f46cd582c0ae6f811d74793e03). A trainer starts alone in their own workspace, or belongs to a fitness center with many trainers and many clients. At one center a client has one trainer. Phase 1 is access, the shared week, the session log, and the solo day. Phase 2 adds the balance, reminders, progress, cover trainers, and the weekly summary. Say "trainer", never "PT". Decisions are in [docs/phase-2-decisions.md](docs/phase-2-decisions.md). A center grants its roles; a trainer without a center invites their own clients. Manager and center registration shows only with `--dart-define=SHOW_CENTER_ROLES=true`. Workout notes stay between the client and their trainer.
 
-These working rules come from STRAOUR. The product does not. Do not copy STRAOUR features (rides, maps, garage, Firebase Auth) into this repo. Firebase is used for push alerts only.
+These working rules come from STRAOUR. The product does not. Do not copy STRAOUR features (rides, maps, garage) into this repo. Signing in with Firebase does come from there. Firebase signs people in and sends push alerts, and measures nothing.
 
 # Quick orientation
 
